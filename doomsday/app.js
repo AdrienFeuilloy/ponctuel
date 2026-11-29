@@ -43,8 +43,13 @@ const QUESTIONS = Object.entries(PARTIES).flatMap(([partie, liste]) => liste.map
 }));
 console.assert(QUESTIONS.every(x => x.choix.length === 4 && x.bonne >= 0), "questions");
 
-// Les téléphones se relient en direct (WebRTC) ; le service gratuit PeerJS sert juste à les présenter.
-const PREFIXE = "ponctuel-doomsday-";
+// Les téléphones passent par un relais MQTT public et gratuit (sans compte ni clé), en connexion sécurisée :
+// ça marche quel que soit le réseau (wifi, 4G), contrairement à une liaison directe entre téléphones.
+const RELAIS = "wss://broker.hivemq.com:8884/mqtt";
+const PREFIXE = "ponctuel-doomsday/";
+const relier = () => mqtt.connect(RELAIS, { reconnectPeriod: 2000, connectTimeout: 10000, timerVariant: "native" });
+const envoyer = (client, sujet, m) => client.publish(sujet, JSON.stringify(m), { qos: 1 });
+const lireMsg = buf => { try { return JSON.parse(buf.toString()); } catch { return null; } };
 const LETTRES = "ABCD";
 const $ = id => document.getElementById(id);
 const points = n => n + (n > 1 ? " points" : " point");
@@ -92,19 +97,30 @@ function connecter(code) {
     joueur.pseudo = ""; montrer("login");
     $("err-code").textContent = msg;
   };
-  if (joueur.peer) joueur.peer.destroy();
-  const peer = joueur.peer = new Peer();
-  peer.on("error", e => echec(e.type === "peer-unavailable" ? "Partie introuvable : vérifie le code." : "Connexion impossible. Réessaie."));
-  peer.on("open", () => {
-    const conn = joueur.conn = peer.connect(PREFIXE + code, { reliable: true });
-    conn.on("open", () => {
+  if (joueur.client) joueur.client.end(true);
+  const client = joueur.client = relier();
+  const moi = PREFIXE + code + "/j/" + joueur.id;
+  joueur.versMaitre = PREFIXE + code + "/maitre";
+  let accueilli = false;
+  // Pas de réponse du maître du jeu : mauvais code, ou sa page est fermée.
+  const attente = setTimeout(() => {
+    if (accueilli) return;
+    const enLigne = client.connected;
+    client.end(true);
+    echec(enLigne ? "Partie introuvable : vérifie le code (la page du maître du jeu doit rester ouverte)." : "Connexion impossible. Vérifie internet puis réessaie.");
+  }, 12000);
+  client.on("message", (sujet, buf) => {
+    const m = lireMsg(buf);
+    if (!m) return;
+    if (!accueilli) {
+      accueilli = true; clearTimeout(attente);
       bouton.disabled = false; bouton.textContent = "Rejoindre";
       montrer("jeu");
-      conn.send({ t: "join", id: joueur.id, pseudo: joueur.pseudo });
-    });
-    conn.on("data", recevoir);
-    conn.on("close", () => { joueur.n = 0; echec("Connexion perdue. Appuie sur Rejoindre pour revenir."); });
+    }
+    recevoir(m);
   });
+  // À chaque (re)connexion, par exemple après une mise en veille, on se réannonce : le maître du jeu renvoie l'état.
+  client.on("connect", () => client.subscribe(moi, { qos: 1 }, () => envoyer(client, joueur.versMaitre, { t: "join", id: joueur.id, pseudo: joueur.pseudo })));
 }
 
 function etat(texte, classe = "") { $("j-etat").textContent = texte; $("j-etat").className = "etat " + classe; }
@@ -143,7 +159,7 @@ function recevoir(m) {
 function repondre(i) {
   joueur.choix = i;
   marquerChoix();
-  joueur.conn.send({ t: "answer", id: joueur.id, n: joueur.n, choix: i });
+  envoyer(joueur.client, joueur.versMaitre, { t: "answer", id: joueur.id, n: joueur.n, choix: i });
 }
 
 function marquerChoix() {
@@ -155,7 +171,7 @@ function marquerChoix() {
 
 // ---------- Maître du jeu ----------
 // phase : "attente" (avant le début), "question", "reveal", "fin"
-const partie = { phase: "attente", i: -1, joueurs: new Map(), conns: new Map(), peer: null };
+const partie = { phase: "attente", i: -1, joueurs: new Map(), code: "", client: null };
 
 $("action").onclick = () => {
   if (partie.phase === "question") return reveler();
@@ -163,7 +179,7 @@ $("action").onclick = () => {
   if (partie.i + 1 >= QUESTIONS.length) return terminer();
   partie.i++; partie.phase = "question";
   for (const j of partie.joueurs.values()) j.choix = -1;
-  for (const id of partie.conns.keys()) envoyerEtat(id);
+  for (const id of partie.joueurs.keys()) envoyerEtat(id);
   afficher();
   passage($("m-carte"));
 };
@@ -172,7 +188,7 @@ function reveler() {
   partie.phase = "reveal";
   const bonne = QUESTIONS[partie.i].bonne;
   for (const j of partie.joueurs.values()) if (j.choix === bonne) j.score++;
-  for (const id of partie.conns.keys()) envoyerEtat(id);
+  for (const id of partie.joueurs.keys()) envoyerEtat(id);
   afficher();
   etincelles($("m-reponses").children[bonne], 40, true);
 }
@@ -183,15 +199,16 @@ function classement() {
 
 function terminer() {
   partie.phase = "fin";
-  for (const id of partie.conns.keys()) envoyerEtat(id);
+  for (const id of partie.joueurs.keys()) envoyerEtat(id);
   afficher();
   document.body.classList.add("fin"); etincelles($("m-titre"), 60, false);
 }
 
 // Envoie à un joueur tout ce qu'il doit voir maintenant (sert aussi s'il revient après une coupure).
 function envoyerEtat(id) {
-  const conn = partie.conns.get(id), j = partie.joueurs.get(id);
-  if (!conn || !conn.open || !j) return;
+  const j = partie.joueurs.get(id);
+  if (!j) return;
+  const conn = { send: m => envoyer(partie.client, PREFIXE + partie.code + "/j/" + id, m) };
   const Q = QUESTIONS[partie.i];
   if (partie.phase === "question" || partie.phase === "reveal")
     conn.send({ t: "question", n: partie.i + 1, total: QUESTIONS.length, partie: Q.partie, q: Q.q, reponses: Q.choix, choix: j.choix, score: j.score });
@@ -256,36 +273,32 @@ function afficher() {
 }
 
 // shortcut: recharger la page du maître du jeu crée une nouvelle partie (nouveau code), à garder si ça gêne.
+// shortcut: deux parties lancées au même moment avec le même code se mélangeraient (1 chance sur 9 000).
 function ouvrirPartie() {
-  if (partie.peer) return;
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  const peer = partie.peer = new Peer(PREFIXE + code);
-  peer.on("open", () => {
+  if (partie.client) return;
+  const code = partie.code = String(Math.floor(1000 + Math.random() * 9000));
+  const client = partie.client = relier();
+  const erreur = setTimeout(() => { if (!client.connected) $("m-lien").textContent = "Connexion impossible. Vérifie internet puis recharge la page."; }, 12000);
+  client.on("connect", () => client.subscribe(PREFIXE + code + "/maitre", { qos: 1 }, () => {
+    clearTimeout(erreur);
     $("m-code").textContent = code;
     $("m-lien").textContent = "Lien direct pour les joueurs : " + location.href.split(/[?#]/)[0] + "?code=" + code + "#joueur";
-  });
-  peer.on("error", e => {
-    if (e.type === "unavailable-id") { partie.peer = null; peer.destroy(); ouvrirPartie(); } // code déjà pris : on en tire un autre
-    else if (e.type !== "peer-unavailable") $("m-lien").textContent = "Connexion impossible. Vérifie internet puis recharge la page.";
-  });
-  peer.on("connection", conn => {
-    let id = null;
-    conn.on("close", () => { if (id && partie.conns.get(id) === conn) partie.conns.delete(id); });
-    conn.on("data", m => {
-      if (m.t === "join") {
-        id = m.id;
-        partie.conns.set(id, conn);
-        const j = partie.joueurs.get(id);
-        if (j) j.pseudo = m.pseudo; // retour après une coupure : on garde son score
-        else partie.joueurs.set(id, { pseudo: m.pseudo, score: 0, choix: -1 });
-        envoyerEtat(id); afficher();
-      }
-      if (m.t === "answer" && partie.phase === "question" && m.n === partie.i + 1) {
-        const j = partie.joueurs.get(m.id);
-        if (!j || j.choix >= 0) return; // une seule réponse par question
-        j.choix = m.choix; afficher();
-      }
-    });
+  }));
+  client.on("message", (sujet, buf) => {
+    const m = lireMsg(buf);
+    if (!m || !/^[a-z0-9]{1,20}$/.test(m.id)) return; // l id sert dans un nom de canal : rien d exotique
+    if (m.t === "join" && typeof m.pseudo === "string") {
+      const j = partie.joueurs.get(m.id);
+      if (j) j.pseudo = m.pseudo.slice(0, 20); // retour après une coupure : on garde son score
+      else partie.joueurs.set(m.id, { pseudo: m.pseudo.slice(0, 20), score: 0, choix: -1 });
+      envoyer(client, PREFIXE + code + "/j/" + m.id, { t: "bienvenue" });
+      envoyerEtat(m.id); afficher();
+    }
+    if (m.t === "answer" && partie.phase === "question" && m.n === partie.i + 1 && [0, 1, 2, 3].includes(m.choix)) {
+      const j = partie.joueurs.get(m.id);
+      if (!j || j.choix >= 0) return; // une seule réponse par question
+      j.choix = m.choix; afficher();
+    }
   });
 }
 
