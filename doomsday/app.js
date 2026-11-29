@@ -1,6 +1,6 @@
-// Questions du quiz, rangées par partie. Sur chaque ligne : la question, puis la BONNE réponse, puis 3 fausses.
-// Le quiz mélange l'ordre des réponses tout seul.
-const PARTIES = {
+// Questions d'origine, rangées par partie. Sur chaque ligne : la question, puis la BONNE réponse, puis 3 fausses.
+// Le quiz mélange l'ordre des réponses tout seul. Les questions modifiées sur la page #create remplacent celles-ci.
+const PARTIES_ORIGINE = {
   "Contexte": [
     ["Comment Tony Stark meurt-il dans Endgame ?", "En claquant des doigts avec les Pierres d'Infinité", "Tué par Thanos en duel", "Dans l'explosion du QG des Avengers", "Perdu dans le Royaume quantique"],
     ["Que fait Steve Rogers à la fin d'Endgame ?", "Il reste dans le passé avec Peggy Carter", "Il meurt au combat", "Il part dans l'espace", "Il rejoint la TVA"],
@@ -37,11 +37,27 @@ const PARTIES = {
   ],
 };
 const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-const QUESTIONS = Object.entries(PARTIES).flatMap(([partie, liste]) => liste.map(([q, bonne, ...fausses]) => {
-  const choix = melange([bonne, ...fausses]);
-  return { partie, q, choix, bonne: choix.indexOf(bonne) };
-}));
-console.assert(QUESTIONS.every(x => x.choix.length === 4 && x.bonne >= 0), "questions");
+// Format gardé dans le navigateur : [{ nom, questions: [[question, bonne, fausse, fausse, fausse], …] }, …]
+const CLE_QUESTIONS = "dd-questions";
+const origine = () => Object.entries(PARTIES_ORIGINE).map(([nom, questions]) => ({ nom, questions: questions.map(q => [...q]) }));
+const valide = p => Array.isArray(p) && p.every(x => x && typeof x.nom === "string" && Array.isArray(x.questions)
+  && x.questions.every(q => Array.isArray(q) && q.length === 5 && q.every(t => typeof t === "string")));
+// Jouable = tout est rempli et les 4 réponses sont différentes.
+const jouable = q => q.every(t => t.trim()) && new Set(q.slice(1).map(t => t.trim().toLowerCase())).size === 4;
+function chargerParties() {
+  try { const p = JSON.parse(localStorage.getItem(CLE_QUESTIONS)); if (valide(p)) return p; } catch {}
+  return origine();
+}
+let PARTIES = chargerParties();
+let QUESTIONS = [];
+function construire() {
+  QUESTIONS = PARTIES.flatMap(({ nom, questions }) => questions.filter(jouable).map(([q, ...reponses]) => {
+    const ordre = melange([0, 1, 2, 3]);
+    return { partie: nom.trim() || "Quiz", q: q.trim(), choix: ordre.map(i => reponses[i].trim()), bonne: ordre.indexOf(0) };
+  }));
+}
+construire();
+console.assert(valide(origine()) && origine().every(p => p.questions.every(jouable)), "questions d'origine");
 
 // Les téléphones passent par un relais MQTT public et gratuit (sans compte ni clé), en connexion sécurisée :
 // ça marche quel que soit le réseau (wifi, 4G), contrairement à une liaison directe entre téléphones.
@@ -176,6 +192,7 @@ const partie = { phase: "attente", i: -1, joueurs: new Map(), code: "", client: 
 $("action").onclick = () => {
   if (partie.phase === "question") return reveler();
   if (partie.phase === "fin") return;
+  if (partie.phase === "attente") { construire(); if (!QUESTIONS.length) return; } // prend les dernières modifications
   if (partie.i + 1 >= QUESTIONS.length) return terminer();
   partie.i++; partie.phase = "question";
   for (const j of partie.joueurs.values()) j.choix = -1;
@@ -239,7 +256,8 @@ function afficher() {
   }
   const derniere = partie.i + 1 >= QUESTIONS.length;
   $("action").textContent = { attente: "Commencer le quiz", question: "Montrer la réponse", reveal: derniere ? "Voir le classement" : "Question suivante", fin: "Quiz terminé" }[partie.phase];
-  $("action").disabled = partie.phase === "fin";
+  $("action").disabled = partie.phase === "fin" || (partie.phase === "attente" && !QUESTIONS.length);
+  if (partie.phase === "attente") $("action").title = QUESTIONS.length ? QUESTIONS.length + " questions" : "Aucune question complète : ajoute-en sur la page Modifier les questions.";
 
   const liste = partie.phase === "fin" || partie.phase === "reveal" ? classement() : [...partie.joueurs.entries()];
   const nbRep = [...partie.joueurs.values()].filter(j => j.choix >= 0).length;
@@ -379,11 +397,109 @@ document.addEventListener("visibilitychange", lancer);
 calme.addEventListener("change", lancer);
 lancer();
 
+// ---------- Page « Modifier les questions » (#create) ----------
+// Tout est gardé dans ce navigateur : le maître du jeu doit lancer la partie depuis le même appareil (ou importer le fichier).
+function enregistrer(message = "Enregistré sur cet appareil.") {
+  try { localStorage.setItem(CLE_QUESTIONS, JSON.stringify(PARTIES)); edEtat(message, "ok"); }
+  catch { edEtat("Impossible d'enregistrer ici (navigation privée ?). Exporte le fichier pour ne rien perdre.", "ko"); }
+  edResume();
+}
+function edEtat(texte, classe) { $("ed-etat").textContent = texte; $("ed-etat").className = "etat " + classe; }
+function edResume() {
+  const total = PARTIES.reduce((n, p) => n + p.questions.length, 0);
+  const ok = PARTIES.reduce((n, p) => n + p.questions.filter(jouable).length, 0);
+  $("ed-resume").textContent = ok + " question" + (ok > 1 ? "s" : "") + " prête" + (ok > 1 ? "s" : "") + " à jouer"
+    + (total > ok ? " · " + (total - ok) + " incomplète" + (total - ok > 1 ? "s" : "") + " (ne sera pas posée)" : "") + ".";
+}
+function champ(etiquette, valeur, multi, onInput) {
+  const l = document.createElement("label");
+  const t = document.createElement("span"); t.className = "ed-etiquette"; t.textContent = etiquette;
+  // Zone de texte qui s'agrandit selon la longueur, pour lire les longues réponses en entier sur téléphone.
+  const c = document.createElement(multi === null ? "input" : "textarea");
+  const hauteur = () => { if (multi !== null) { c.style.height = "auto"; c.style.height = c.scrollHeight + 2 + "px"; } };
+  if (multi !== null) c.rows = multi ? 2 : 1;
+  c.value = valeur; c.oninput = () => { hauteur(); onInput(c.value); };
+  requestAnimationFrame(hauteur);
+  l.append(t, c);
+  return l;
+}
+function bouton(texte, action, classe = "") {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = texte; b.className = "ed-bouton " + classe; b.onclick = action;
+  return b;
+}
+function dessinerEditeur(focus) {
+  const zone = $("ed-parties"); zone.textContent = "";
+  PARTIES.forEach((p, pi) => {
+    const bloc = document.createElement("div"); bloc.className = "carte ed-partie";
+    bloc.append(champ("Nom de la partie", p.nom, null, v => { p.nom = v; enregistrer(); }));
+    p.questions.forEach((q, qi) => {
+      const carte = document.createElement("div"); carte.className = "ed-question";
+      const titre = document.createElement("div"); titre.className = "num"; titre.textContent = "Question " + (qi + 1);
+      const alerte = document.createElement("p"); alerte.className = "ed-alerte";
+      const verifier = () => { alerte.textContent = jouable(q) ? "" : "Incomplète : remplis tout, avec 4 réponses différentes. Elle ne sera pas posée."; };
+      const maj = i => v => { q[i] = v; verifier(); enregistrer(); };
+      const libelles = ["Question", "Bonne réponse", "Fausse réponse 1", "Fausse réponse 2", "Fausse réponse 3"];
+      carte.append(titre, ...libelles.map((l, i) => {
+        const c = champ(l, q[i], i === 0, maj(i));
+        if (i === 1) c.classList.add("ed-bonne");
+        return c;
+      }), alerte);
+      const barre = document.createElement("div"); barre.className = "ed-barre";
+      const deplacer = d => () => { const k = qi + d; [p.questions[qi], p.questions[k]] = [p.questions[k], p.questions[qi]]; enregistrer(); dessinerEditeur(); };
+      const monter = bouton("Monter", deplacer(-1)); monter.disabled = qi === 0;
+      const descendre = bouton("Descendre", deplacer(1)); descendre.disabled = qi === p.questions.length - 1;
+      barre.append(monter, descendre, bouton("Supprimer", () => {
+        if (!confirm("Supprimer la question " + (qi + 1) + " ?")) return;
+        p.questions.splice(qi, 1); enregistrer("Question supprimée."); dessinerEditeur();
+      }, "danger"));
+      carte.append(barre);
+      verifier();
+      bloc.append(carte);
+      if (focus && focus[0] === pi && focus[1] === qi) setTimeout(() => { carte.querySelector("textarea").focus(); carte.scrollIntoView({ block: "center" }); });
+    });
+    const bas = document.createElement("div"); bas.className = "ed-barre";
+    bas.append(bouton("Ajouter une question", () => {
+      p.questions.push(["", "", "", "", ""]); enregistrer(); dessinerEditeur([pi, p.questions.length - 1]);
+    }, "principal"), bouton("Supprimer la partie", () => {
+      if (p.questions.length && !confirm("Supprimer la partie « " + p.nom + " » et ses " + p.questions.length + " questions ?")) return;
+      PARTIES.splice(pi, 1); enregistrer("Partie supprimée."); dessinerEditeur();
+    }, "danger"));
+    bloc.append(bas);
+    zone.append(bloc);
+  });
+  edResume();
+}
+$("ed-ajout-partie").onclick = () => { PARTIES.push({ nom: "Nouvelle partie", questions: [["", "", "", "", ""]] }); enregistrer(); dessinerEditeur([PARTIES.length - 1, 0]); };
+$("ed-exporter").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(PARTIES, null, 2)], { type: "application/json" }));
+  a.download = "questions-doomsday.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  edEtat("Fichier exporté.", "ok");
+};
+$("ed-importer").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const p = JSON.parse(await f.text());
+    if (!valide(p)) throw 0;
+    if (!confirm("Remplacer toutes les questions actuelles par celles du fichier ?")) return;
+    PARTIES = p; enregistrer("Fichier importé."); dessinerEditeur();
+  } catch { edEtat("Ce fichier n'est pas un fichier de questions exporté depuis cette page.", "ko"); }
+};
+$("ed-origine").onclick = () => {
+  if (!confirm("Effacer toutes tes modifications et revenir aux questions d'origine ?")) return;
+  PARTIES = origine();
+  try { localStorage.removeItem(CLE_QUESTIONS); } catch {}
+  dessinerEditeur(); edEtat("Questions d'origine remises.", "ok");
+};
+
 // ---------- Navigation ----------
 const role = () => location.hash.slice(1);
 function montrer(id) { for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id; }
 function route() {
-  if (role() === "maitre") { montrer("maitre"); afficher(); ouvrirPartie(); }
+  if (role() === "maitre") { if (partie.phase === "attente") { PARTIES = chargerParties(); construire(); } montrer("maitre"); afficher(); ouvrirPartie(); }
+  else if (role() === "create") { montrer("create"); PARTIES = chargerParties(); dessinerEditeur(); }
   else if (role() === "joueur") { montrer(joueur.pseudo ? "jeu" : "login"); if (!joueur.pseudo) $("pseudo").focus(); }
   else montrer("accueil");
 }

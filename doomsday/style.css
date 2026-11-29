@@ -159,3 +159,24 @@ body.fin #joueurs li:first-child { border-color: var(--or); box-shadow: 0 0 26px
 @keyframes lueur { to { box-shadow: 0 0 22px rgba(216, 179, 106, 1); } }
 @keyframes brise { 0% { scale: 1.2; } 35% { rotate: -8deg; } 65% { rotate: 5deg; } }
 @keyframes fissure { from { clip-path: inset(0 0 100% 0); } }
+
+/* Page « Modifier les questions » */
+.ed-lien { margin-top: 24px; }
+.ed-partie { text-align: left; }
+.ed-question { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: rgba(0, 0, 0, .25); }
+.ed-question label { margin: 8px 0 0; font-weight: 400; }
+.ed-etiquette { display: block; margin-bottom: 4px; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.ed-bonne .ed-etiquette { color: var(--ok); }
+.ed-bonne textarea { border-color: var(--ok); background: var(--ok-bg); }
+textarea {
+  display: block; width: 100%; min-height: 48px; padding: 12px; font: inherit; border-radius: var(--radius); resize: vertical; overflow: hidden;
+  border: 1px solid var(--border); background: rgba(2, 10, 6, .8); color: var(--text);
+}
+textarea:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+.ed-alerte { margin: 8px 0 0; color: var(--ko); font-size: .9375rem; }
+.ed-alerte:empty { display: none; }
+.ed-barre { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ed-bouton { min-height: 44px; padding: 8px 14px; font-size: .9375rem; }
+.ed-barre .principal { font-size: .9375rem; }
+.danger { color: var(--ko); border-color: rgba(255, 154, 143, .45); }
+.danger:hover { border-color: var(--ko); box-shadow: 0 0 18px rgba(255, 154, 143, .2); }

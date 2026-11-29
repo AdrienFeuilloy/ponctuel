@@ -29,6 +29,7 @@
       <a class="bouton principal" href="#joueur">Je joue</a>
       <a class="bouton" href="#maitre">Je suis le maître du jeu</a>
     </div>
+    <p class="ed-lien"><a class="retour" href="#create">Modifier les questions</a></p>
   </section>
 
   <!-- Joueur : pseudo + code -->
@@ -83,6 +84,26 @@
     <h2 id="m-titre">Joueurs (0)</h2>
     <ol id="joueurs"></ol>
     <p class="muted" id="m-vide">Aucun joueur pour l'instant. Les joueurs ouvrent cette page sur leur téléphone, choisissent « Je joue » et tapent le code.</p>
+  </section>
+  <!-- Modifier les questions -->
+  <section id="create" hidden>
+    <a class="retour" href="#">← Retour au quiz</a>
+    <h1>Modifier les questions</h1>
+    <p class="muted">Tout s'enregistre tout seul dans ce navigateur. Lance ensuite la partie (maître du jeu) depuis ce même appareil : les joueurs reçoivent les questions par lui. La bonne réponse est en vert ; le quiz mélange l'ordre des réponses.</p>
+    <p class="num" id="ed-resume"></p>
+    <div id="ed-parties"></div>
+    <div class="actions">
+      <button type="button" id="ed-ajout-partie">Ajouter une partie</button>
+    </div>
+    <h2>Autre appareil et sauvegarde</h2>
+    <p class="muted">Pour utiliser tes questions sur un autre appareil, exporte le fichier ici puis importe-le là-bas. C'est aussi une bonne sauvegarde.</p>
+    <div class="actions">
+      <button type="button" id="ed-exporter">Exporter le fichier</button>
+      <label class="bouton" for="ed-importer">Importer un fichier</label>
+      <input type="file" id="ed-importer" accept=".json,application/json" hidden>
+      <button type="button" class="danger" id="ed-origine">Revenir aux questions d'origine</button>
+    </div>
+    <p class="etat" id="ed-etat" aria-live="polite"></p>
   </section>
 </main>
 
