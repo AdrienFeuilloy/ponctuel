@@ -165,7 +165,8 @@ function recevoir(m) {
   }
   if (m.t === "fin") {
     $("j-num").textContent = "Fin du quiz";
-    $("j-question").textContent = m.rang === 1 ? "Tu as gagné !" : "Tu finis " + m.rang + "e sur " + m.nb + ".";
+    $("j-question").textContent = m.rang === 1 ? (m.exaequo ? "Ex æquo à la 1re place !" : "Tu as gagné !")
+      : "Tu finis " + m.rang + "e" + (m.exaequo ? " ex æquo" : "") + " sur " + m.nb + ".";
     $("j-reponses").hidden = true;
     document.body.classList.add("fin"); passage($("j-question").closest(".carte"));
     etat("Score final : " + points(m.score) + " sur " + m.total + ".");
@@ -233,7 +234,8 @@ function envoyerEtat(id) {
   if (partie.phase === "fin") {
     // ex æquo = même rang
     const rang = 1 + classement().filter(([, x]) => x.score > j.score).length;
-    conn.send({ t: "fin", rang, nb: partie.joueurs.size, score: j.score, total: QUESTIONS.length });
+    const exaequo = classement().filter(([, x]) => x.score === j.score).length > 1;
+    conn.send({ t: "fin", rang, exaequo, nb: partie.joueurs.size, score: j.score, total: QUESTIONS.length });
   }
 }
 
@@ -256,6 +258,8 @@ function afficher() {
   }
   const derniere = partie.i + 1 >= QUESTIONS.length;
   $("action").textContent = { attente: "Commencer le quiz", question: "Montrer la réponse", reveal: derniere ? "Voir le classement" : "Question suivante", fin: "Quiz terminé" }[partie.phase];
+  $("maitre").classList.toggle("en-jeu", partie.phase !== "attente");
+  $("action").hidden = partie.phase === "fin";
   $("action").disabled = partie.phase === "fin" || (partie.phase === "attente" && !QUESTIONS.length);
   if (partie.phase === "attente") $("action").title = QUESTIONS.length ? QUESTIONS.length + " questions" : "Aucune question complète : ajoute-en sur la page Modifier les questions.";
 
@@ -300,7 +304,9 @@ function ouvrirPartie() {
   client.on("connect", () => client.subscribe(PREFIXE + code + "/maitre", { qos: 1 }, () => {
     clearTimeout(erreur);
     $("m-code").textContent = code;
-    $("m-lien").textContent = "Lien direct pour les joueurs : " + location.href.split(/[?#]/)[0] + "?code=" + code + "#joueur";
+    partie.lien = location.href.split(/[?#]/)[0] + "?code=" + code + "#joueur";
+    $("m-lien").textContent = "Les joueurs choisissent « Je joue » et tapent ce code, ou ouvrent le lien.";
+    $("m-copier").hidden = false;
   }));
   client.on("message", (sujet, buf) => {
     const m = lireMsg(buf);
@@ -396,6 +402,14 @@ addEventListener("resize", taille);
 document.addEventListener("visibilitychange", lancer);
 calme.addEventListener("change", lancer);
 lancer();
+
+// Partager le lien de la partie : menu de partage du téléphone, sinon copie.
+$("m-copier").onclick = async () => {
+  try {
+    if (navigator.share) await navigator.share({ title: "Quiz Avengers Doomsday", url: partie.lien });
+    else { await navigator.clipboard.writeText(partie.lien); $("m-copier").textContent = "Lien copié"; setTimeout(() => { $("m-copier").textContent = "Partager le lien"; }, 2000); }
+  } catch {} // partage annulé : rien à faire
+};
 
 // ---------- Page « Modifier les questions » (#create) ----------
 // Tout est gardé dans ce navigateur : le maître du jeu doit lancer la partie depuis le même appareil (ou importer le fichier).

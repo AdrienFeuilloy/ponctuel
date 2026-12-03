@@ -65,13 +65,14 @@
   <!-- Maître du jeu -->
   <section id="maitre" hidden>
     <h1>Maître du jeu</h1>
-    <div class="carte">
+    <div class="carte" id="m-code-carte">
       <div class="num">Code de la partie</div>
       <div class="sceau">
         <svg viewBox="-100 -100 200 200" aria-hidden="true"><circle class="points" r="97"/><g data-runes="82 16 .9"/><circle class="or" r="68"/></svg>
         <div class="gros" id="m-code">…</div>
       </div>
       <p class="petit" id="m-lien"></p>
+      <button type="button" class="ed-bouton" id="m-copier" hidden>Partager le lien</button>
     </div>
     <div class="carte" id="m-carte" hidden>
       <div class="num" id="m-num"></div>

@@ -102,7 +102,7 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   content: ""; position: absolute; inset: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M9 0L15 11L11 16L20 24L17 34' fill='none' stroke='%23ff9a8f' stroke-width='1.6'/%3E%3C/svg%3E");
 }
-.compte { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.compte { margin-left: auto; padding-left: 8px; color: var(--muted); font-size: .875rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Cercle runique autour du code de la partie */
 .sceau { position: relative; display: grid; place-items: center; width: 240px; max-width: 100%; aspect-ratio: 1; margin: 8px auto; }
@@ -180,3 +180,12 @@ textarea:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 .ed-barre .principal { font-size: .9375rem; }
 .danger { color: var(--ko); border-color: rgba(255, 154, 143, .45); }
 .danger:hover { border-color: var(--ko); box-shadow: 0 0 18px rgba(255, 154, 143, .2); }
+
+/* Maître du jeu : pendant la partie, le code se range en une ligne pour laisser la place à la question */
+#m-copier { margin-top: 12px; }
+#maitre.en-jeu #m-code-carte { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 16px; }
+#maitre.en-jeu .sceau { width: auto; aspect-ratio: auto; margin: 0; }
+#maitre.en-jeu .sceau svg, #maitre.en-jeu .sceau::before, #maitre.en-jeu #m-lien, #maitre.en-jeu #m-copier { display: none; }
+#maitre.en-jeu #m-code { font-size: 1.5rem; }
+body.fin:has(#maitre:not([hidden])) #portail { opacity: .45; }
+#maitre .actions:has(> #action[hidden]) { display: none; }
