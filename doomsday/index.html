@@ -53,9 +53,10 @@
 
   <!-- Joueur : jeu -->
   <section id="jeu" hidden>
-    <p class="muted">Joueur : <strong id="moi"></strong> · <span id="j-score">0 point</span></p>
+    <p class="muted barre-joueur"><strong id="moi"></strong> <span id="j-score">0 point</span></p>
     <div class="carte">
       <div class="num" id="j-num">En attente</div>
+      <progress id="j-prog" aria-label="Progression" max="1" value="0" hidden></progress>
       <p class="question" id="j-question">La partie va bientôt commencer…</p>
       <div class="reponses" id="j-reponses" hidden></div>
       <p class="etat" id="j-etat" aria-live="polite"></p>
@@ -76,6 +77,7 @@
     </div>
     <div class="carte" id="m-carte" hidden>
       <div class="num" id="m-num"></div>
+      <progress id="m-prog" aria-label="Progression" max="1" value="0"></progress>
       <p class="question" id="m-question"></p>
       <div class="reponses" id="m-reponses"></div>
     </div>

@@ -146,7 +146,8 @@ function recevoir(m) {
   if (m.t === "question") {
     if (m.n !== joueur.n) { joueur.choix = m.choix ?? -1; passage($("j-question").closest(".carte")); }
     joueur.n = m.n;
-    $("j-num").textContent = m.partie + " · Question " + m.n + " / " + m.total;
+    $("j-num").textContent = m.partie + ", question " + m.n + " sur " + m.total;
+    $("j-prog").hidden = false; $("j-prog").max = m.total; $("j-prog").value = m.n;
     $("j-question").textContent = m.q;
     $("j-reponses").hidden = false;
     boutonsReponses($("j-reponses"), m.reponses, repondre);
@@ -164,7 +165,7 @@ function recevoir(m) {
     }
   }
   if (m.t === "fin") {
-    $("j-num").textContent = "Fin du quiz";
+    $("j-num").textContent = "Fin du quiz"; $("j-prog").hidden = true;
     $("j-question").textContent = m.rang === 1 ? (m.exaequo ? "Ex æquo à la 1re place !" : "Tu as gagné !")
       : "Tu finis " + m.rang + "e" + (m.exaequo ? " ex æquo" : "") + " sur " + m.nb + ".";
     $("j-reponses").hidden = true;
@@ -244,7 +245,8 @@ function afficher() {
   const enJeu = partie.phase === "question" || partie.phase === "reveal";
   $("m-carte").hidden = !enJeu;
   if (enJeu) {
-    $("m-num").textContent = Q.partie + " · Question " + (partie.i + 1) + " / " + QUESTIONS.length;
+    $("m-num").textContent = Q.partie + ", question " + (partie.i + 1) + " sur " + QUESTIONS.length;
+    $("m-prog").max = QUESTIONS.length; $("m-prog").value = partie.i + 1;
     $("m-question").textContent = Q.q;
     boutonsReponses($("m-reponses"), Q.choix);
     const reps = $("m-reponses").children;
