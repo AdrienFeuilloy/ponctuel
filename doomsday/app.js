@@ -1,7 +1,7 @@
 // Les questions publiées sont dans questions.json (même dossier) : sur chaque ligne, la question, puis la BONNE réponse,
 // puis 3 fausses. Le quiz mélange l'ordre des réponses tout seul. La page #create les modifie et les enregistre sur GitHub.
 const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-// Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse], …] }, …]
+// Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse, image facultative], …] }, …]
 const CLE_QUESTIONS = "dd-questions"; // modifs gardées sur cet appareil, pas encore enregistrées sur GitHub
 const CLE_PUBLIE = "dd-publie"; // dernière version enregistrée, le temps que le site en ligne se mette à jour
 const CLE_GITHUB = "dd-cle-github"; // clé GitHub, gardée sur cet appareil seulement
@@ -9,11 +9,14 @@ const FICHIER_GITHUB = "https://api.github.com/repos/AdrienFeuilloy/ponctuel/con
 let PUBLIEES = [];
 const copie = p => p.map(({ nom, questions }) => ({ nom, questions: questions.map(q => [...q]) }));
 const valide = p => Array.isArray(p) && p.every(x => x && typeof x.nom === "string" && Array.isArray(x.questions)
-  && x.questions.every(q => Array.isArray(q) && q.length === 5 && q.every(t => typeof t === "string")));
+  && x.questions.every(q => Array.isArray(q) && (q.length === 5 || q.length === 6) && q.every(t => typeof t === "string")));
 // Jouable = tout est rempli et les 4 réponses sont différentes.
-const jouable = q => q.every(t => t.trim()) && new Set(q.slice(1).map(t => t.trim().toLowerCase())).size === 4;
+const jouable = q => q.slice(0, 5).every(t => t.trim()) && new Set(q.slice(1, 5).map(t => t.trim().toLowerCase())).size === 4;
 const lireJson = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 const brouillon = () => { const p = lireJson(CLE_QUESTIONS); return valide(p) ? p : null; };
+// Lien d'image : seulement une adresse https (sinon pas d'image).
+const lienImage = t => /^https:\/\/\S+$/.test((t || "").trim()) ? t.trim() : "";
+function montrerImage(el, url) { const u = lienImage(url); el.hidden = !u; if (u) { if (el.src !== u) el.src = u; } else el.removeAttribute("src"); }
 const chargerParties = () => brouillon() || copie(PUBLIEES);
 // Une question par ligne, pour que le fichier reste lisible sur GitHub.
 const enJson = p => "[\n" + p.map(x => '  {\n    "nom": ' + JSON.stringify(x.nom) + ',\n    "questions": [\n'
@@ -32,7 +35,7 @@ let QUESTIONS = [];
 function construire() {
   QUESTIONS = PARTIES.flatMap(({ nom, questions }) => questions.filter(jouable).map(([q, ...reponses]) => {
     const ordre = melange([0, 1, 2, 3]);
-    return { partie: nom.trim() || "Quiz", q: q.trim(), choix: ordre.map(i => reponses[i].trim()), bonne: ordre.indexOf(0) };
+    return { partie: nom.trim() || "Quiz", q: q.trim(), img: lienImage(reponses[4]), choix: ordre.map(i => reponses[i].trim()), bonne: ordre.indexOf(0) };
   }));
 }
 construire();
@@ -127,6 +130,7 @@ function recevoir(m) {
     $("j-num").textContent = m.partie + ", question " + m.n + " sur " + m.total;
     $("j-prog").hidden = false; $("j-prog").max = m.total; $("j-prog").value = m.n;
     $("j-question").textContent = m.q;
+    montrerImage($("j-img"), m.img);
     $("j-reponses").hidden = false;
     boutonsReponses($("j-reponses"), m.reponses, repondre);
     if (joueur.choix >= 0) marquerChoix();
@@ -144,6 +148,7 @@ function recevoir(m) {
   }
   if (m.t === "fin") {
     $("j-num").textContent = "Fin du quiz"; $("j-prog").hidden = true;
+    $("j-img").hidden = true;
     $("j-question").textContent = m.rang === 1 ? (m.exaequo ? "Ex æquo à la 1re place !" : "Tu as gagné !")
       : "Tu finis " + m.rang + "e" + (m.exaequo ? " ex æquo" : "") + " sur " + m.nb + ".";
     $("j-reponses").hidden = true;
@@ -208,7 +213,7 @@ function envoyerEtat(id) {
   const conn = { send: m => envoyer(partie.client, PREFIXE + partie.code + "/j/" + id, m) };
   const Q = QUESTIONS[partie.i];
   if (partie.phase === "question" || partie.phase === "reveal")
-    conn.send({ t: "question", n: partie.i + 1, total: QUESTIONS.length, partie: Q.partie, q: Q.q, reponses: Q.choix, choix: j.choix, score: j.score });
+    conn.send({ t: "question", n: partie.i + 1, total: QUESTIONS.length, partie: Q.partie, q: Q.q, img: Q.img, reponses: Q.choix, choix: j.choix, score: j.score });
   if (partie.phase === "reveal") conn.send({ t: "reveal", n: partie.i + 1, bonne: Q.bonne, score: j.score });
   if (partie.phase === "fin") {
     // ex æquo = même rang
@@ -226,6 +231,7 @@ function afficher() {
     $("m-num").textContent = Q.partie + ", question " + (partie.i + 1) + " sur " + QUESTIONS.length;
     $("m-prog").max = QUESTIONS.length; $("m-prog").value = partie.i + 1;
     $("m-question").textContent = Q.q;
+    montrerImage($("m-img"), Q.img);
     boutonsReponses($("m-reponses"), Q.choix);
     const reps = $("m-reponses").children;
     reps[Q.bonne].classList.add("bonne"); // le maître du jeu voit toujours la bonne réponse
@@ -467,11 +473,16 @@ function dessinerEditeur(focus) {
       const verifier = () => { alerte.textContent = jouable(q) ? "" : "Incomplète : remplis tout, avec 4 réponses différentes. Elle ne sera pas posée."; };
       const maj = i => v => { q[i] = v; verifier(); enregistrer(); };
       const libelles = ["Question", "Bonne réponse", "Fausse réponse 1", "Fausse réponse 2", "Fausse réponse 3"];
+      const apercu = document.createElement("img"); apercu.className = "ed-apercu"; apercu.alt = ""; montrerImage(apercu, q[5]);
+      const image = champ("Image (lien https, facultatif)", q[5] || "", null, v => {
+        if (v.trim()) q[5] = v.trim(); else q.length = 5;
+        montrerImage(apercu, q[5]); enregistrer();
+      });
       carte.append(titre, ...libelles.map((l, i) => {
         const c = champ(l, q[i], i === 0, maj(i));
         if (i === 1) c.classList.add("ed-bonne");
         return c;
-      }), alerte);
+      }), image, apercu, alerte);
       const barre = document.createElement("div"); barre.className = "ed-barre";
       const deplacer = d => () => { const k = qi + d; [p.questions[qi], p.questions[k]] = [p.questions[k], p.questions[qi]]; enregistrer(); dessinerEditeur(); };
       const monter = bouton("Monter", deplacer(-1)); monter.disabled = qi === 0;
