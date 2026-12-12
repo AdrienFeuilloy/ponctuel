@@ -4,6 +4,7 @@ const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.f
 // Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse, image facultative], …] }, …]
 const CLE_QUESTIONS = "dd-questions"; // modifs gardées sur cet appareil, pas encore enregistrées sur GitHub
 const CLE_PUBLIE = "dd-publie"; // dernière version enregistrée, le temps que le site en ligne se mette à jour
+const CLE_BASE = "dd-base"; // version en ligne sur laquelle les modifs locales ont été faites
 const CLE_GITHUB = "dd-cle-github"; // clé GitHub, gardée sur cet appareil seulement
 const FICHIER_GITHUB = "https://api.github.com/repos/AdrienFeuilloy/ponctuel/contents/doomsday/questions.json";
 let PUBLIEES = [];
@@ -17,7 +18,10 @@ const brouillon = () => { const p = lireJson(CLE_QUESTIONS); return valide(p) ? 
 // Lien d'image : seulement une adresse https (sinon pas d'image).
 const lienImage = t => /^https:\/\/\S+$/.test((t || "").trim()) ? t.trim() : "";
 function montrerImage(el, url) { const u = lienImage(url); el.hidden = !u; if (u) { if (el.src !== u) el.src = u; } else el.removeAttribute("src"); }
-const chargerParties = () => brouillon() || copie(PUBLIEES);
+// Modifs locales faites sur une version en ligne qui a changé depuis : on ne les joue pas, et on prévient avant de les enregistrer.
+const perime = () => { try { return !!brouillon() && localStorage.getItem(CLE_BASE) !== enJson(PUBLIEES); } catch { return false; } };
+const oublierBrouillon = () => { try { localStorage.removeItem(CLE_QUESTIONS); localStorage.removeItem(CLE_BASE); } catch {} };
+const chargerParties = (editeur = false) => (!editeur && perime() ? null : brouillon()) || copie(PUBLIEES);
 // Une question par ligne, pour que le fichier reste lisible sur GitHub.
 const enJson = p => "[\n" + p.map(x => '  {\n    "nom": ' + JSON.stringify(x.nom) + ',\n    "questions": [\n'
   + x.questions.map(q => "      [" + q.map(t => JSON.stringify(t)).join(", ") + "]").join(",\n") + "\n    ]\n  }").join(",\n") + "\n]\n";
@@ -400,7 +404,10 @@ $("m-copier").onclick = async () => {
 // ---------- Page « Modifier les questions » (#create) ----------
 // Les modifs sont gardées sur cet appareil jusqu'à « Enregistrer sur GitHub », qui les met en ligne pour tout le monde.
 function enregistrer(message = "Enregistré sur cet appareil.") {
-  try { localStorage.setItem(CLE_QUESTIONS, JSON.stringify(PARTIES)); edEtat(message, "ok"); }
+  try {
+    if (!brouillon()) localStorage.setItem(CLE_BASE, enJson(PUBLIEES));
+    localStorage.setItem(CLE_QUESTIONS, JSON.stringify(PARTIES)); edEtat(message, "ok");
+  }
   catch { edEtat("Impossible d'enregistrer ici (navigation privée ?). Exporte le fichier pour ne rien perdre.", "ko"); }
   edResume();
 }
@@ -410,7 +417,10 @@ function edResume() {
   const ok = PARTIES.reduce((n, p) => n + p.questions.filter(jouable).length, 0);
   $("ed-resume").textContent = ok + " question" + (ok > 1 ? "s" : "") + " prête" + (ok > 1 ? "s" : "") + " à jouer"
     + (total > ok ? " · " + (total - ok) + " incomplète" + (total - ok > 1 ? "s" : "") + " (ne sera pas posée)" : "") + ".";
-  $("gh-info").textContent = brouillon() ? "Tu as des modifs pas encore enregistrées sur GitHub : pour l'instant, elles ne servent que sur cet appareil."
+  const n = p => p.reduce((k, x) => k + x.questions.length, 0);
+  $("gh-info").textContent = perime() ? "Attention : tes modifs sur cet appareil partent d'une ancienne version des questions (" + n(PARTIES)
+      + " questions, contre " + n(PUBLIEES) + " en ligne). Les enregistrer remplacerait la version en ligne. « Annuler mes modifs non enregistrées » te remet la version en ligne."
+    : brouillon() ? "Tu as des modifs pas encore enregistrées sur GitHub : pour l'instant, elles ne servent que sur cet appareil."
     : "Tout est enregistré sur GitHub.";
   const cle = lireCle(); $("gh-cle-zone").hidden = !!cle; $("gh-oublier").hidden = !cle;
 }
@@ -420,6 +430,7 @@ $("gh-oublier").onclick = () => { try { localStorage.removeItem(CLE_GITHUB); } c
 $("gh-enregistrer").onclick = async () => {
   const cle = lireCle() || $("gh-cle").value.trim();
   if (!cle) { ghEtat("Colle d'abord ta clé GitHub.", "ko"); $("gh-cle").focus(); return; }
+  if (perime() && !confirm("Tes modifs partent d'une ancienne version des questions. Remplacer quand même la version en ligne par la tienne ?")) return;
   const b = $("gh-enregistrer"); b.disabled = true; ghEtat("Enregistrement…", "");
   const entetes = { Authorization: "Bearer " + cle, Accept: "application/vnd.github+json" };
   try {
@@ -433,8 +444,8 @@ $("gh-enregistrer").onclick = async () => {
     try {
       localStorage.setItem(CLE_GITHUB, cle);
       localStorage.setItem(CLE_PUBLIE, JSON.stringify({ t: Date.now(), parties: PARTIES }));
-      localStorage.removeItem(CLE_QUESTIONS);
     } catch {}
+    oublierBrouillon();
     PUBLIEES = copie(PARTIES); $("gh-cle").value = "";
     ghEtat("Enregistré sur GitHub. Le site en ligne sera à jour d'ici une à deux minutes.", "ok");
   } catch (e) {
@@ -528,7 +539,7 @@ $("ed-importer").onchange = async e => {
 };
 $("ed-origine").onclick = () => {
   if (!confirm("Effacer les modifs pas encore enregistrées sur GitHub et revenir aux questions en ligne ?")) return;
-  try { localStorage.removeItem(CLE_QUESTIONS); } catch {}
+  oublierBrouillon();
   PARTIES = copie(PUBLIEES);
   dessinerEditeur(); edEtat("Questions en ligne remises.", "ok");
 };
@@ -538,7 +549,7 @@ const role = () => location.hash.slice(1);
 function montrer(id) { for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id; }
 function route() {
   if (role() === "maitre") { if (partie.phase === "attente") { PARTIES = chargerParties(); construire(); } montrer("maitre"); afficher(); ouvrirPartie(); }
-  else if (role() === "create") { montrer("create"); PARTIES = chargerParties(); dessinerEditeur(); }
+  else if (role() === "create") { montrer("create"); PARTIES = chargerParties(true); dessinerEditeur(); }
   else if (role() === "joueur") { montrer(joueur.pseudo ? "jeu" : "login"); if (!joueur.pseudo) $("pseudo").focus(); }
   else montrer("accueil");
 }
