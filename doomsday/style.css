@@ -195,3 +195,5 @@ textarea:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 #maitre.en-jeu #m-code { font-size: 1.5rem; }
 body.fin:has(#maitre:not([hidden])) #portail { opacity: .45; }
 #maitre .actions:has(> #action[hidden]) { display: none; }
+.petit a { color: var(--emer); }
+#gh-cle-zone .petit { margin-bottom: 16px; }

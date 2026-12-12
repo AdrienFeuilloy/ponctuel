@@ -1,67 +1,32 @@
-// Questions d'origine, rangées par partie. Sur chaque ligne : la question, puis la BONNE réponse, puis 3 fausses.
-// Le quiz mélange l'ordre des réponses tout seul. Les questions modifiées sur la page #create remplacent celles-ci.
-const PARTIES_ORIGINE = {
-  "Contexte": [
-    ["Comment Tony Stark meurt-il dans Endgame ?", "En claquant des doigts avec les Pierres d'Infinité", "Tué par Thanos en duel", "Dans l'explosion du QG des Avengers", "Perdu dans le Royaume quantique"],
-    ["Que fait Steve Rogers à la fin d'Endgame ?", "Il reste dans le passé avec Peggy Carter", "Il meurt au combat", "Il part dans l'espace", "Il rejoint la TVA"],
-    ["Que surveille la TVA ?", "Les lignes temporelles", "Les Pierres d'Infinité", "Les mutants", "Le Royaume quantique"],
-    ["À la fin de la saison 2 de Loki, que devient Loki ?", "Le gardien qui maintient les lignes temporelles", "Le roi d'Asgard", "Un simple agent de la TVA", "Un prisonnier du Vide"],
-    ["Qu'est-ce qu'une « variante » ?", "Une autre version d'une même personne, venue d'une autre réalité", "Un clone fabriqué en laboratoire", "Un mutant qui change d'apparence", "Un agent secret de la TVA"],
-    ["Qu'est-ce qu'une « incursion » ?", "La collision de deux univers, qui peut les détruire", "Un voyage dans le temps", "Une invasion extraterrestre", "Une variante de Loki"],
-    ["Dans quel film les incursions sont-elles présentées ?", "Doctor Strange in the Multiverse of Madness", "Black Widow", "Les Éternels", "Spider-Man: Homecoming"],
-    ["À la fin de The Marvels, quel X-Man apparaît ?", "Le Fauve", "Wolverine", "Tornade", "Cyclope"],
-    ["Sur quelle Terre se déroule Les 4 Fantastiques : Premiers Pas ?", "Terre-828", "Terre-616", "Terre-199999", "Terre-10005"],
-    ["Dans Thunderbolts*, que cache l'astérisque du titre ?", "L'équipe devient les « New Avengers »", "Une scène après le générique", "Le retour d'Iron Man", "Un deuxième film"],
-    ["Dans Deadpool & Wolverine, où sont envoyés les personnages effacés ?", "Le Vide", "Le Royaume quantique", "La Latvérie", "Asgard"],
-    ["Dans Endgame, que crée un voyage dans le passé ?", "Une nouvelle branche temporelle", "Il efface le présent", "Il réécrit le passé de tout le monde", "Il fait disparaître le voyageur"],
-    ["En 2012, dans Endgame, avec quel objet Loki s'échappe-t-il ?", "Le Tesseract", "Le sceptre", "Mjolnir", "L'Æther"],
-    ["Qui tue « Celui qui demeure » et libère le multivers ?", "Sylvie", "Loki", "Mobius", "Kang"],
-    ["Que font les Dix Anneaux dans la scène après le générique de Shang-Chi ?", "Ils envoient un signal vers une destination inconnue", "Ils se brisent", "Ils disparaissent dans le Vide", "Ils choisissent un nouveau porteur"],
-    ["Dans la nouvelle version d'Endgame (Endgame Encore), qui frappe à la porte de Steve et Peggy ?", "Loki, en tenue de la TVA", "Thanos", "Bucky", "Doctor Strange"],
-    ["Dans quel univers Loki a-t-il caché Steve et sa famille ?", "Terre-828 (celle des 4 Fantastiques)", "Terre-616", "Terre-838", "Terre-10005"],
-    ["Qui réveille Wanda sous les ruines du mont Wundagore à la fin de VisionQuest ?", "Doctor Doom", "Agatha Harkness", "Vision", "Doctor Strange"],
-    ["Dans le trailer, Doom reproche aux héros d'avoir vécu des vies… ?", "Volées", "Parfaites", "Inutiles", "Effacées"],
-    ["Dans Deadpool & Wolverine, qu'est-ce qu'un « être ancre » ?", "Une personne si importante que son univers meurt sans elle", "Un agent de la TVA", "Un portail entre deux mondes", "Le gardien du Vide"],
-    ["Quel vaisseau arrive sur Terre à la fin de Thunderbolts* ?", "Celui des 4 Fantastiques", "Celui des Gardiens de la galaxie", "Celui de Galactus", "Celui des Kree"],
-    ["Quelle différence entre les Avengers de Sam et les New Avengers ?", "Ceux de Sam ne dépendent d'aucun gouvernement", "Ceux de Sam sont tous des sorciers", "Les New Avengers vivent sur Terre-828", "Il n'y en a aucune"],
-  ],
-  "Personnages et capacités": [
-    ["De quel pays Doom est-il le souverain ?", "La Latvérie", "La Sokovie", "Le Wakanda", "Genosha"],
-    ["Qui a hérité du bouclier de Captain America ?", "Sam Wilson", "Bucky Barnes", "John Walker", "Peter Parker"],
-    ["Comment Sue Storm peut-elle devenir invisible ?", "Elle contrôle la lumière", "Elle se téléporte", "Elle change d'apparence", "Elle ralentit le temps"],
-    ["Comment surnomme-t-on Ben Grimm ?", "La Chose", "La Torche", "Le Fauve", "Le Colosse"],
-    ["Quel membre des Thunderbolts devient Sentry ?", "Bob", "Yelena Belova", "John Walker", "Alexei Shostakov"],
-    ["Quelle arme maîtrise Shang-Chi ?", "Les Dix Anneaux", "Le Mjolnir", "L'Œil d'Agamotto", "Le Gant de l'Infini"],
-    ["Qui est devenu Black Panther dans Wakanda Forever ?", "Shuri", "M'Baku", "Okoye", "Nakia"],
-    ["Comment s'appelle le royaume sous-marin de Namor ?", "Talokan", "Atlantis", "Latvérie", "Madripoor"],
-    ["Quel est le pouvoir de Magneto ?", "Contrôler le métal", "La télépathie", "Contrôler la météo", "La téléportation"],
-    ["Quel est le pouvoir de Cyclope ?", "Les rafales optiques", "La métamorphose", "L'invisibilité", "La super-vitesse"],
-    ["Quel est le pouvoir de Diablo (Nightcrawler) ?", "La téléportation", "La télépathie", "Les rafales optiques", "La métamorphose"],
-    ["Quel était l'ancien surnom de Bucky Barnes ?", "Le Soldat de l'hiver", "Le Faucon", "US Agent", "Le Gardien rouge"],
-    ["Yelena Belova est la « sœur » de quelle héroïne ?", "Natasha Romanoff (Black Widow)", "Wanda Maximoff", "Carol Danvers", "Hope van Dyne"],
-    ["Quel est le pouvoir de Mystique ?", "La métamorphose", "La téléportation", "Contrôler la météo", "Les rafales optiques"],
-    ["À quoi sert Cerebro ?", "Amplifier la télépathie de Xavier pour trouver les mutants", "Rendre les mutants humains", "Voyager entre les univers", "Contrôler le métal"],
-    ["Quelle magie unique possède Wanda ?", "La magie du chaos", "La magie des runes", "La magie du temps", "La magie des éléments"],
-    ["Quel est le pouvoir d'America Chavez ?", "Ouvrir des portails entre les univers", "Lire dans les pensées", "Arrêter le temps", "Se rendre invisible"],
-    ["Qui ramène Sue Storm à la vie à la fin des 4 Fantastiques : Premiers Pas ?", "Son bébé Franklin", "Galactus", "La Surfeuse d'argent", "Doom"],
-    ["Quelle mutante Spider-Man affronte-t-il dans Brand New Day ?", "Jean Grey", "Tornade", "Malicia", "Mystique"],
-    ["Quel métier exerce Bucky dans Thunderbolts* ?", "Membre du Congrès américain", "Directeur de la CIA", "Président des États-Unis", "Agent de la TVA"],
-    ["Qui est Love, l'enfant que Thor élève ?", "La fille de Gorr, ramenée à la vie", "La fille de Jane Foster", "Une variante de Loki", "La fille de Valkyrie"],
-    ["Qui forme les futurs Young Avengers avec Kate Bishop ?", "Kamala Khan (Miss Marvel)", "Shuri", "Yelena", "Wanda"],
-  ],
-};
+// Les questions publiées sont dans questions.json (même dossier) : sur chaque ligne, la question, puis la BONNE réponse,
+// puis 3 fausses. Le quiz mélange l'ordre des réponses tout seul. La page #create les modifie et les enregistre sur GitHub.
 const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-// Format gardé dans le navigateur : [{ nom, questions: [[question, bonne, fausse, fausse, fausse], …] }, …]
-const CLE_QUESTIONS = "dd-questions";
-const origine = () => Object.entries(PARTIES_ORIGINE).map(([nom, questions]) => ({ nom, questions: questions.map(q => [...q]) }));
+// Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse], …] }, …]
+const CLE_QUESTIONS = "dd-questions"; // modifs gardées sur cet appareil, pas encore enregistrées sur GitHub
+const CLE_PUBLIE = "dd-publie"; // dernière version enregistrée, le temps que le site en ligne se mette à jour
+const CLE_GITHUB = "dd-cle-github"; // clé GitHub, gardée sur cet appareil seulement
+const FICHIER_GITHUB = "https://api.github.com/repos/AdrienFeuilloy/ponctuel/contents/doomsday/questions.json";
+let PUBLIEES = [];
+const copie = p => p.map(({ nom, questions }) => ({ nom, questions: questions.map(q => [...q]) }));
 const valide = p => Array.isArray(p) && p.every(x => x && typeof x.nom === "string" && Array.isArray(x.questions)
   && x.questions.every(q => Array.isArray(q) && q.length === 5 && q.every(t => typeof t === "string")));
 // Jouable = tout est rempli et les 4 réponses sont différentes.
 const jouable = q => q.every(t => t.trim()) && new Set(q.slice(1).map(t => t.trim().toLowerCase())).size === 4;
-function chargerParties() {
-  try { const p = JSON.parse(localStorage.getItem(CLE_QUESTIONS)); if (valide(p)) return p; } catch {}
-  return origine();
-}
+const lireJson = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+const brouillon = () => { const p = lireJson(CLE_QUESTIONS); return valide(p) ? p : null; };
+const chargerParties = () => brouillon() || copie(PUBLIEES);
+// Une question par ligne, pour que le fichier reste lisible sur GitHub.
+const enJson = p => "[\n" + p.map(x => '  {\n    "nom": ' + JSON.stringify(x.nom) + ',\n    "questions": [\n'
+  + x.questions.map(q => "      [" + q.map(t => JSON.stringify(t)).join(", ") + "]").join(",\n") + "\n    ]\n  }").join(",\n") + "\n]\n";
+console.assert(JSON.parse(enJson([{ nom: 'a"b', questions: [["1", "2", "3", "4", "5\n"]] }]))[0].questions[0][4] === "5\n", "enJson");
+const chargement = fetch("questions.json", { cache: "no-cache" })
+  .then(r => r.ok ? r.json() : null).catch(() => null)
+  .then(p => {
+    const publie = lireJson(CLE_PUBLIE);
+    if (publie && Date.now() - publie.t < 10 * 60e3 && valide(publie.parties)) p = publie.parties;
+    PUBLIEES = valide(p) ? p : [];
+    PARTIES = chargerParties(); construire();
+  });
 let PARTIES = chargerParties();
 let QUESTIONS = [];
 function construire() {
@@ -71,7 +36,6 @@ function construire() {
   }));
 }
 construire();
-console.assert(valide(origine()) && origine().every(p => p.questions.every(jouable)), "questions d'origine");
 
 // Les téléphones passent par un relais MQTT public et gratuit (sans compte ni clé), en connexion sécurisée :
 // ça marche quel que soit le réseau (wifi, 4G), contrairement à une liaison directe entre téléphones.
@@ -428,7 +392,7 @@ $("m-copier").onclick = async () => {
 };
 
 // ---------- Page « Modifier les questions » (#create) ----------
-// Tout est gardé dans ce navigateur : le maître du jeu doit lancer la partie depuis le même appareil (ou importer le fichier).
+// Les modifs sont gardées sur cet appareil jusqu'à « Enregistrer sur GitHub », qui les met en ligne pour tout le monde.
 function enregistrer(message = "Enregistré sur cet appareil.") {
   try { localStorage.setItem(CLE_QUESTIONS, JSON.stringify(PARTIES)); edEtat(message, "ok"); }
   catch { edEtat("Impossible d'enregistrer ici (navigation privée ?). Exporte le fichier pour ne rien perdre.", "ko"); }
@@ -440,7 +404,41 @@ function edResume() {
   const ok = PARTIES.reduce((n, p) => n + p.questions.filter(jouable).length, 0);
   $("ed-resume").textContent = ok + " question" + (ok > 1 ? "s" : "") + " prête" + (ok > 1 ? "s" : "") + " à jouer"
     + (total > ok ? " · " + (total - ok) + " incomplète" + (total - ok > 1 ? "s" : "") + " (ne sera pas posée)" : "") + ".";
+  $("gh-info").textContent = brouillon() ? "Tu as des modifs pas encore enregistrées sur GitHub : pour l'instant, elles ne servent que sur cet appareil."
+    : "Tout est enregistré sur GitHub.";
+  const cle = lireCle(); $("gh-cle-zone").hidden = !!cle; $("gh-oublier").hidden = !cle;
 }
+const lireCle = () => { try { return localStorage.getItem(CLE_GITHUB) || ""; } catch { return ""; } };
+function ghEtat(texte, classe) { $("gh-etat").textContent = texte; $("gh-etat").className = "etat " + classe; }
+$("gh-oublier").onclick = () => { try { localStorage.removeItem(CLE_GITHUB); } catch {} edResume(); ghEtat("Clé effacée de cet appareil.", "ok"); };
+$("gh-enregistrer").onclick = async () => {
+  const cle = lireCle() || $("gh-cle").value.trim();
+  if (!cle) { ghEtat("Colle d'abord ta clé GitHub.", "ko"); $("gh-cle").focus(); return; }
+  const b = $("gh-enregistrer"); b.disabled = true; ghEtat("Enregistrement…", "");
+  const entetes = { Authorization: "Bearer " + cle, Accept: "application/vnd.github+json" };
+  try {
+    const r = await fetch(FICHIER_GITHUB, { headers: entetes, cache: "no-store" });
+    if (!r.ok) throw r.status;
+    const { sha } = await r.json();
+    let bin = ""; for (const o of new TextEncoder().encode(enJson(PARTIES))) bin += String.fromCharCode(o);
+    const w = await fetch(FICHIER_GITHUB, { method: "PUT", headers: entetes,
+      body: JSON.stringify({ message: "Doomsday : questions modifiées depuis la page du quiz", content: btoa(bin), sha }) });
+    if (!w.ok) throw w.status;
+    try {
+      localStorage.setItem(CLE_GITHUB, cle);
+      localStorage.setItem(CLE_PUBLIE, JSON.stringify({ t: Date.now(), parties: PARTIES }));
+      localStorage.removeItem(CLE_QUESTIONS);
+    } catch {}
+    PUBLIEES = copie(PARTIES); $("gh-cle").value = "";
+    ghEtat("Enregistré sur GitHub. Le site en ligne sera à jour d'ici une à deux minutes.", "ok");
+  } catch (e) {
+    ghEtat(e === 401 ? "GitHub refuse cette clé : vérifie-la, ou crée-en une nouvelle."
+      : e === 403 || e === 404 ? "Cette clé n'a pas le droit d'écrire dans le dépôt ponctuel : il lui faut la permission « Contents » en lecture et écriture."
+      : e === 409 ? "Le fichier a changé sur GitHub entre-temps : réessaie."
+      : "GitHub ne répond pas : vérifie ta connexion et réessaie.", "ko");
+  } finally { b.disabled = false; edResume(); }
+};
+
 function champ(etiquette, valeur, multi, onInput) {
   const l = document.createElement("label");
   const t = document.createElement("span"); t.className = "ed-etiquette"; t.textContent = etiquette;
@@ -518,10 +516,10 @@ $("ed-importer").onchange = async e => {
   } catch { edEtat("Ce fichier n'est pas un fichier de questions exporté depuis cette page.", "ko"); }
 };
 $("ed-origine").onclick = () => {
-  if (!confirm("Effacer toutes tes modifications et revenir aux questions d'origine ?")) return;
-  PARTIES = origine();
+  if (!confirm("Effacer les modifs pas encore enregistrées sur GitHub et revenir aux questions en ligne ?")) return;
   try { localStorage.removeItem(CLE_QUESTIONS); } catch {}
-  dessinerEditeur(); edEtat("Questions d'origine remises.", "ok");
+  PARTIES = copie(PUBLIEES);
+  dessinerEditeur(); edEtat("Questions en ligne remises.", "ok");
 };
 
 // ---------- Navigation ----------
@@ -533,5 +531,4 @@ function route() {
   else if (role() === "joueur") { montrer(joueur.pseudo ? "jeu" : "login"); if (!joueur.pseudo) $("pseudo").focus(); }
   else montrer("accueil");
 }
-addEventListener("hashchange", route);
-route();
+chargement.then(() => { addEventListener("hashchange", route); route(); });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#020604">
 <title>Quiz Avengers Doomsday</title>
 <link rel="preload" href="polices/cinzel.woff2" as="font" type="font/woff2" crossorigin>
@@ -92,19 +92,31 @@
   <section id="create" hidden>
     <a class="retour" href="#">← Retour au quiz</a>
     <h1>Modifier les questions</h1>
-    <p class="muted">Tout s'enregistre tout seul dans ce navigateur. Lance ensuite la partie (maître du jeu) depuis ce même appareil : les joueurs reçoivent les questions par lui. La bonne réponse est en vert ; le quiz mélange l'ordre des réponses.</p>
+    <p class="muted">Tes modifs sont gardées sur cet appareil. Clique ensuite sur « Enregistrer sur GitHub » pour les mettre en ligne : le quiz les utilisera sur tous les appareils. La bonne réponse est en vert ; le quiz mélange l'ordre des réponses.</p>
     <p class="num" id="ed-resume"></p>
     <div id="ed-parties"></div>
     <div class="actions">
       <button type="button" id="ed-ajout-partie">Ajouter une partie</button>
     </div>
+    <h2>Enregistrer sur GitHub</h2>
+    <p class="muted" id="gh-info"></p>
+    <div id="gh-cle-zone">
+      <label for="gh-cle">Clé GitHub</label>
+      <input id="gh-cle" type="password" autocomplete="off" spellcheck="false">
+      <p class="petit">À créer une seule fois sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub</a> : accès au seul dépôt ponctuel, permission « Contents » en lecture et écriture. Elle reste sur cet appareil.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="principal" id="gh-enregistrer">Enregistrer sur GitHub</button>
+      <button type="button" id="gh-oublier" hidden>Effacer la clé de cet appareil</button>
+    </div>
+    <p class="etat" id="gh-etat" aria-live="polite"></p>
     <h2>Autre appareil et sauvegarde</h2>
-    <p class="muted">Pour utiliser tes questions sur un autre appareil, exporte le fichier ici puis importe-le là-bas. C'est aussi une bonne sauvegarde.</p>
+    <p class="muted">Un fichier de sauvegarde, à exporter ou à réimporter ici.</p>
     <div class="actions">
       <button type="button" id="ed-exporter">Exporter le fichier</button>
       <label class="bouton" for="ed-importer">Importer un fichier</label>
       <input type="file" id="ed-importer" accept=".json,application/json" hidden>
-      <button type="button" class="danger" id="ed-origine">Revenir aux questions d'origine</button>
+      <button type="button" class="danger" id="ed-origine">Annuler mes modifs non enregistrées</button>
     </div>
     <p class="etat" id="ed-etat" aria-live="polite"></p>
   </section>
