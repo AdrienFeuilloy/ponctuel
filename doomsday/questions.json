@@ -49,25 +49,5 @@
       ["Qui est Love, l'enfant que Thor élève ?", "La fille de Gorr, ramenée à la vie", "La fille de Jane Foster", "Une variante de Loki", "La fille de Valkyrie"],
       ["Qui forme les futurs Young Avengers avec Kate Bishop ?", "Kamala Khan (Miss Marvel)", "Shuri", "Yelena", "Wanda"]
     ]
-  },
-  {
-    "nom": "Devine qui c'est",
-    "questions": [
-      ["Devine qui c'est : 🕰️🧡👋", "Miss Minutes", "Mobius", "Ouroboros", "Victor Timely"],
-      ["Devine qui c'est : 📂🕰️🌊🛥️", "Mobius", "Loki", "Hunter B-15", "Ouroboros"],
-      ["Devine qui c'est : 🔧📚🕰️👓", "Ouroboros (O.B.), l'ingénieur de la TVA", "Victor Timely", "Hank Pym", "Mobius"],
-      ["Devine qui c'est : 🛡️🦅🇺🇸", "Sam Wilson", "Bucky Barnes", "John Walker", "Joaquin Torres"],
-      ["Devine qui c'est : 🌙🏺🇪🇬", "Moon Knight", "Black Panther", "Doctor Strange", "Namor"],
-      ["Devine qui c'est : 💍💍🐉🥋", "Shang-Chi", "Wong", "Namor", "Doctor Strange"],
-      ["Devine qui c'est : 🧙‍♀️🔴👶👶", "Wanda Maximoff", "Agatha Harkness", "America Chavez", "Jean Grey"],
-      ["Devine qui c'est : ⭐🚪🌌", "America Chavez", "Kamala Khan", "Kate Bishop", "Cassie Lang"],
-      ["Devine qui c'est : 👑🌊🪽🦶", "Namor", "Shuri", "M'Baku", "Okoye"],
-      ["Devine qui c'est : ☀️🌑🛋️", "Bob (Sentry)", "Ghost", "John Walker", "Red Guardian"],
-      ["Devine qui c'est : 🐻🇷🇺🛡️", "Red Guardian", "Bucky Barnes", "John Walker", "Yelena Belova"],
-      ["Devine qui c'est : 🪐🍽️🌍", "Galactus", "Thanos", "Ego", "Kang"],
-      ["Devine qui c'est : 🎭⚙️🪄🏰", "Doctor Doom", "Kang", "Ultron", "Le Leader"],
-      ["Devine qui c'est : 👦⚡💨", "Tommy, le fils de Wanda", "Billy, le fils de Wanda", "Quicksilver", "Peter Parker"],
-      ["Devine qui c'est : 🏹🎄🐶", "Kate Bishop", "Clint Barton", "Yelena Belova", "Kamala Khan"]
-    ]
   }
 ]
