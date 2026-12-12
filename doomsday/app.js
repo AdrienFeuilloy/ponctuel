@@ -17,6 +17,13 @@ const PARTIES_ORIGINE = {
     ["En 2012, dans Endgame, avec quel objet Loki s'échappe-t-il ?", "Le Tesseract", "Le sceptre", "Mjolnir", "L'Æther"],
     ["Qui tue « Celui qui demeure » et libère le multivers ?", "Sylvie", "Loki", "Mobius", "Kang"],
     ["Que font les Dix Anneaux dans la scène après le générique de Shang-Chi ?", "Ils envoient un signal vers une destination inconnue", "Ils se brisent", "Ils disparaissent dans le Vide", "Ils choisissent un nouveau porteur"],
+    ["Dans la nouvelle version d'Endgame (Endgame Encore), qui frappe à la porte de Steve et Peggy ?", "Loki, en tenue de la TVA", "Thanos", "Bucky", "Doctor Strange"],
+    ["Dans quel univers Loki a-t-il caché Steve et sa famille ?", "Terre-828 (celle des 4 Fantastiques)", "Terre-616", "Terre-838", "Terre-10005"],
+    ["Qui réveille Wanda sous les ruines du mont Wundagore à la fin de VisionQuest ?", "Doctor Doom", "Agatha Harkness", "Vision", "Doctor Strange"],
+    ["Dans le trailer, Doom reproche aux héros d'avoir vécu des vies… ?", "Volées", "Parfaites", "Inutiles", "Effacées"],
+    ["Dans Deadpool & Wolverine, qu'est-ce qu'un « être ancre » ?", "Une personne si importante que son univers meurt sans elle", "Un agent de la TVA", "Un portail entre deux mondes", "Le gardien du Vide"],
+    ["Quel vaisseau arrive sur Terre à la fin de Thunderbolts* ?", "Celui des 4 Fantastiques", "Celui des Gardiens de la galaxie", "Celui de Galactus", "Celui des Kree"],
+    ["Quelle différence entre les Avengers de Sam et les New Avengers ?", "Ceux de Sam ne dépendent d'aucun gouvernement", "Ceux de Sam sont tous des sorciers", "Les New Avengers vivent sur Terre-828", "Il n'y en a aucune"],
   ],
   "Personnages et capacités": [
     ["De quel pays Doom est-il le souverain ?", "La Latvérie", "La Sokovie", "Le Wakanda", "Genosha"],
@@ -34,6 +41,13 @@ const PARTIES_ORIGINE = {
     ["Yelena Belova est la « sœur » de quelle héroïne ?", "Natasha Romanoff (Black Widow)", "Wanda Maximoff", "Carol Danvers", "Hope van Dyne"],
     ["Quel est le pouvoir de Mystique ?", "La métamorphose", "La téléportation", "Contrôler la météo", "Les rafales optiques"],
     ["À quoi sert Cerebro ?", "Amplifier la télépathie de Xavier pour trouver les mutants", "Rendre les mutants humains", "Voyager entre les univers", "Contrôler le métal"],
+    ["Quelle magie unique possède Wanda ?", "La magie du chaos", "La magie des runes", "La magie du temps", "La magie des éléments"],
+    ["Quel est le pouvoir d'America Chavez ?", "Ouvrir des portails entre les univers", "Lire dans les pensées", "Arrêter le temps", "Se rendre invisible"],
+    ["Qui ramène Sue Storm à la vie à la fin des 4 Fantastiques : Premiers Pas ?", "Son bébé Franklin", "Galactus", "La Surfeuse d'argent", "Doom"],
+    ["Quelle mutante Spider-Man affronte-t-il dans Brand New Day ?", "Jean Grey", "Tornade", "Malicia", "Mystique"],
+    ["Quel métier exerce Bucky dans Thunderbolts* ?", "Membre du Congrès américain", "Directeur de la CIA", "Président des États-Unis", "Agent de la TVA"],
+    ["Qui est Love, l'enfant que Thor élève ?", "La fille de Gorr, ramenée à la vie", "La fille de Jane Foster", "Une variante de Loki", "La fille de Valkyrie"],
+    ["Qui forme les futurs Young Avengers avec Kate Bishop ?", "Kamala Khan (Miss Marvel)", "Shuri", "Yelena", "Wanda"],
   ],
 };
 const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
