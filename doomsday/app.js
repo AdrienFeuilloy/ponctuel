@@ -1,7 +1,7 @@
 // Les questions publiées sont dans questions.json (même dossier) : sur chaque ligne, la question, puis la BONNE réponse,
 // puis 3 fausses. Le quiz mélange l'ordre des réponses tout seul. La page #create les modifie et les enregistre sur GitHub.
 const melange = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-// Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse, image facultative], …] }, …]
+// Format : [{ nom, questions: [[question, bonne, fausse, fausse, fausse, image facultative, explication facultative], …] }, …]
 const CLE_QUESTIONS = "dd-questions"; // modifs gardées sur cet appareil, pas encore enregistrées sur GitHub
 const CLE_PUBLIE = "dd-publie"; // dernière version enregistrée, le temps que le site en ligne se mette à jour
 const CLE_BASE = "dd-base"; // version en ligne sur laquelle les modifs locales ont été faites
@@ -10,13 +10,16 @@ const FICHIER_GITHUB = "https://api.github.com/repos/AdrienFeuilloy/ponctuel/con
 let PUBLIEES = [];
 const copie = p => p.map(({ nom, questions }) => ({ nom, questions: questions.map(q => [...q]) }));
 const valide = p => Array.isArray(p) && p.every(x => x && typeof x.nom === "string" && Array.isArray(x.questions)
-  && x.questions.every(q => Array.isArray(q) && (q.length === 5 || q.length === 6) && q.every(t => typeof t === "string")));
+  && x.questions.every(q => Array.isArray(q) && q.length >= 5 && q.length <= 7 && q.every(t => typeof t === "string")));
 // Jouable = tout est rempli et les 4 réponses sont différentes.
 const jouable = q => q.slice(0, 5).every(t => t.trim()) && new Set(q.slice(1, 5).map(t => t.trim().toLowerCase())).size === 4;
 const lireJson = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 const brouillon = () => { const p = lireJson(CLE_QUESTIONS); return valide(p) ? p : null; };
 // Lien d'image : seulement une adresse https (sinon pas d'image).
 const lienImage = t => /^https:\/\/\S+$/.test((t || "").trim()) ? t.trim() : "";
+// Pas de champs vides en fin de question (image, explication), pour garder questions.json propre.
+const raccourcir = q => { while (q.length > 5 && !q[q.length - 1]) q.pop(); };
+function explication(el, t) { el.textContent = t || ""; el.hidden = !t; }
 function montrerImage(el, url) { const u = lienImage(url); el.hidden = !u; if (u) { if (el.src !== u) el.src = u; } else el.removeAttribute("src"); }
 // Modifs locales faites sur une version en ligne qui a changé depuis : on ne les joue pas, et on prévient avant de les enregistrer.
 const perime = () => { try { return !!brouillon() && localStorage.getItem(CLE_BASE) !== enJson(PUBLIEES); } catch { return false; } };
@@ -39,7 +42,7 @@ let QUESTIONS = [];
 function construire() {
   QUESTIONS = PARTIES.flatMap(({ nom, questions }) => questions.filter(jouable).map(([q, ...reponses]) => {
     const ordre = melange([0, 1, 2, 3]);
-    return { partie: nom.trim() || "Quiz", q: q.trim(), img: lienImage(reponses[4]), choix: ordre.map(i => reponses[i].trim()), bonne: ordre.indexOf(0) };
+    return { partie: nom.trim() || "Quiz", q: q.trim(), img: lienImage(reponses[4]), expl: (reponses[5] || "").trim(), choix: ordre.map(i => reponses[i].trim()), bonne: ordre.indexOf(0) };
   }));
 }
 construire();
@@ -135,6 +138,7 @@ function recevoir(m) {
     $("j-prog").hidden = false; $("j-prog").max = m.total; $("j-prog").value = m.n;
     $("j-question").textContent = m.q;
     montrerImage($("j-img"), m.img);
+    explication($("j-expl"), "");
     $("j-reponses").hidden = false;
     boutonsReponses($("j-reponses"), m.reponses, repondre);
     if (joueur.choix >= 0) marquerChoix();
@@ -149,10 +153,11 @@ function recevoir(m) {
       if (joueur.choix >= 0) btns[joueur.choix].classList.add("fausse");
       etat((joueur.choix < 0 ? "Pas de réponse. " : "✗ Raté. ") + "C'était " + LETTRES[m.bonne] + ".", "ko");
     }
+    explication($("j-expl"), m.expl);
   }
   if (m.t === "fin") {
     $("j-num").textContent = "Fin du quiz"; $("j-prog").hidden = true;
-    $("j-img").hidden = true;
+    $("j-img").hidden = true; explication($("j-expl"), "");
     $("j-question").textContent = m.rang === 1 ? (m.exaequo ? "Ex æquo à la 1re place !" : "Tu as gagné !")
       : "Tu finis " + m.rang + "e" + (m.exaequo ? " ex æquo" : "") + " sur " + m.nb + ".";
     $("j-reponses").hidden = true;
@@ -219,7 +224,7 @@ function envoyerEtat(id) {
   const Q = QUESTIONS[partie.i];
   if (partie.phase === "question" || partie.phase === "reveal")
     conn.send({ t: "question", n: partie.i + 1, total: QUESTIONS.length, partie: Q.partie, q: Q.q, img: Q.img, reponses: Q.choix, choix: j.choix, score: j.score });
-  if (partie.phase === "reveal") conn.send({ t: "reveal", n: partie.i + 1, bonne: Q.bonne, score: j.score });
+  if (partie.phase === "reveal") conn.send({ t: "reveal", n: partie.i + 1, bonne: Q.bonne, expl: Q.expl, score: j.score });
   if (partie.phase === "fin") {
     // ex æquo = même rang
     const rang = 1 + classement().filter(([, x]) => x.score > j.score).length;
@@ -237,6 +242,7 @@ function afficher() {
     $("m-prog").max = QUESTIONS.length; $("m-prog").value = partie.i + 1;
     $("m-question").textContent = Q.q;
     montrerImage($("m-img"), Q.img);
+    explication($("m-expl"), partie.phase === "reveal" && Q.expl);
     boutonsReponses($("m-reponses"), Q.choix);
     const reps = $("m-reponses").children;
     reps[Q.bonne].classList.add("bonne"); // le maître du jeu voit toujours la bonne réponse
@@ -488,14 +494,17 @@ function dessinerEditeur(focus) {
       const libelles = ["Question", "Bonne réponse", "Fausse réponse 1", "Fausse réponse 2", "Fausse réponse 3"];
       const apercu = document.createElement("img"); apercu.className = "ed-apercu"; apercu.alt = ""; montrerImage(apercu, q[5]);
       const image = champ("Image (lien https, facultatif)", q[5] || "", null, v => {
-        if (v.trim()) q[5] = v.trim(); else q.length = 5;
+        q[5] = v.trim(); raccourcir(q);
         montrerImage(apercu, q[5]); enregistrer();
+      });
+      const expl = champ("Explication montrée avec la réponse (facultatif)", q[6] || "", true, v => {
+        q[5] = q[5] || ""; q[6] = v.trim(); raccourcir(q); enregistrer();
       });
       carte.append(titre, ...libelles.map((l, i) => {
         const c = champ(l, q[i], i === 0, maj(i));
         if (i === 1) c.classList.add("ed-bonne");
         return c;
-      }), image, apercu, alerte);
+      }), image, apercu, expl, alerte);
       const barre = document.createElement("div"); barre.className = "ed-barre";
       const deplacer = d => () => { const k = qi + d; [p.questions[qi], p.questions[k]] = [p.questions[k], p.questions[qi]]; enregistrer(); dessinerEditeur(); };
       const monter = bouton("Monter", deplacer(-1)); monter.disabled = qi === 0;

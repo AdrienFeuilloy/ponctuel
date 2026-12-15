@@ -203,3 +203,6 @@ body.fin:has(#maitre:not([hidden])) #portail { opacity: .45; }
 /* Lien vers le résumé de Loki, sous le classement final */
 .loki { display: block; margin: 16px auto 0; max-width: 320px; }
 .loki[hidden] { display: none; }
+
+/* Explication sous la bonne réponse */
+.explication { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--or); border-radius: 4px; background: rgba(216, 179, 106, .08); text-align: left; font-size: .9375rem; line-height: 1.45; }
