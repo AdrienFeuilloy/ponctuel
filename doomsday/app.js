@@ -158,6 +158,7 @@ function recevoir(m) {
     $("j-reponses").hidden = true;
     document.body.classList.add("fin"); passage($("j-question").closest(".carte"));
     etat("Score final : " + points(m.score) + " sur " + m.total + ".");
+    $("j-loki").hidden = false;
   }
 }
 
@@ -250,6 +251,7 @@ function afficher() {
   $("action").textContent = { attente: "Commencer le quiz", question: "Montrer la réponse", reveal: derniere ? "Voir le classement" : "Question suivante", fin: "Quiz terminé" }[partie.phase];
   $("maitre").classList.toggle("en-jeu", partie.phase !== "attente");
   $("action").hidden = partie.phase === "fin";
+  $("m-loki").hidden = partie.phase !== "fin";
   $("action").disabled = partie.phase === "fin" || (partie.phase === "attente" && !QUESTIONS.length);
   if (partie.phase === "attente") $("action").title = QUESTIONS.length ? QUESTIONS.length + " questions" : "Aucune question complète : ajoute-en sur la page Modifier les questions.";
 

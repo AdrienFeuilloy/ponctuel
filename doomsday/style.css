@@ -199,3 +199,7 @@ body.fin:has(#maitre:not([hidden])) #portail { opacity: .45; }
 #gh-cle-zone .petit { margin-bottom: 16px; }
 .q-img { display: block; width: 100%; max-height: 42vh; object-fit: contain; margin: 12px auto 0; border-radius: 8px; border: 1px solid var(--border); background: #000; }
 .ed-apercu { display: block; max-width: 160px; max-height: 120px; margin-top: 8px; border-radius: 6px; }
+
+/* Lien vers le résumé de Loki, sous le classement final */
+.loki { display: block; margin: 16px auto 0; max-width: 320px; }
+.loki[hidden] { display: none; }
