@@ -13,9 +13,14 @@
       ["En 2012, dans Endgame, avec quel objet Loki s'échappe-t-il ?", "Le Tesseract", "Le sceptre", "Mjolnir", "L'Æther", "", "Les Avengers ratent le Tesseract ; Loki le ramasse et disparaît. C'est le début de la série Loki."],
       ["Qui tue « Celui qui demeure » et libère le multivers ?", "Sylvie", "Loki", "Mobius", "Kang", "", "Elle le tue malgré ses avertissements : sans lui, la ligne sacrée se ramifie en milliers d'univers."],
       ["Dans la nouvelle version d'Endgame (Endgame Encore), qui frappe à la porte de Steve et Peggy ?", "Loki, en tenue de la TVA", "Thanos", "Bucky", "Doctor Strange", "", "Cette scène ajoutée relie Endgame et la série Loki à Doomsday."],
+      ["Dans quel univers Loki a-t-il caché Steve et sa famille ?", "Terre-828 (celle des 4 Fantastiques)", "Terre-616", "Terre-838", "Terre-10005", "", "Steve et sa famille vivent loin de la ligne sacrée, dans l'univers des 4 Fantastiques."],
       ["Qui réveille Wanda sous les ruines du mont Wundagore à la fin de VisionQuest ?", "Doctor Doom", "Agatha Harkness", "Vision", "Doctor Strange", "", "Doom ramène Wanda : alliée ou arme, elle compte dans ses plans."],
+      ["Dans le trailer, Doom reproche aux héros d'avoir vécu des vies… ?", "Volées", "Parfaites", "Inutiles", "Effacées", "", "Pour Doom, les héros ont pris des vies qui ne leur revenaient pas."],
       ["Dans Deadpool & Wolverine, qu'est-ce qu'un « être ancre » ?", "Une personne si importante que son univers meurt sans elle", "Un agent de la TVA", "Un portail entre deux mondes", "Le gardien du Vide", "", "Logan était l'être ancre de son univers : sans lui, ce monde s'éteint peu à peu."],
-      ["Quel vaisseau arrive sur Terre à la fin de Thunderbolts* ?", "Celui des 4 Fantastiques", "Celui des Gardiens de la galaxie", "Celui de Galactus", "Celui des Kree", "", "Dans la scène après le générique, le vaisseau des 4 Fantastiques arrive dans l'univers des Avengers."]
+      ["Dans Deadpool & Wolverine, où sont envoyés les personnages effacés ?", "Le Vide", "Le Royaume quantique", "La Latvérie", "Asgard", "", "Le Vide est la décharge de la TVA, au bout du temps : on y jette ce qui est effacé."],
+      ["Quel vaisseau arrive sur Terre à la fin de Thunderbolts* ?", "Celui des 4 Fantastiques", "Celui des Gardiens de la galaxie", "Celui de Galactus", "Celui des Kree", "", "Dans la scène après le générique, le vaisseau des 4 Fantastiques arrive dans l'univers des Avengers."],
+      ["Quelle différence entre les Avengers de Sam et les New Avengers ?", "Ceux de Sam ne dépendent d'aucun gouvernement", "Ceux de Sam sont tous des sorciers", "Les New Avengers vivent sur Terre-828", "Il n'y en a aucune", "", "Les New Avengers sont liés à Valentina, directrice de la CIA. Sam, lui, monte une équipe libre."],
+      ["À la fin de Spider-Man : Brand New Day, où se trouve Spider-Man ?", "Dans l'espace, très loin de la Terre", "Chez lui, à New York", "Sur Terre-828", "Dans le Vide", "", "Le traceur indique sa position : dans l'espace, très loin de la Terre."]
     ]
   },
   {
@@ -28,10 +33,14 @@
       ["Quel membre des Thunderbolts devient Sentry ?", "Bob", "Yelena Belova", "John Walker", "Alexei Shostakov", "", "Bob Reynolds a reçu des pouvoirs immenses. Sa face sombre s'appelle Void."],
       ["Qui est devenu Black Panther dans Wakanda Forever ?", "Shuri", "M'Baku", "Okoye", "Nakia", "", "Après la mort de T'Challa, sa sœur Shuri prend la relève."],
       ["Quel est le pouvoir de Magneto ?", "Contrôler le métal", "La télépathie", "Contrôler la météo", "La téléportation", "", "Il plie et soulève le métal à distance, grâce au magnétisme."],
+      ["Quel est le pouvoir de Cyclope ?", "Les rafales optiques", "La métamorphose", "L'invisibilité", "La super-vitesse", "", "Ses yeux lancent des rayons puissants, qu'il retient avec sa visière ou ses lunettes."],
       ["À quoi sert Cerebro ?", "Amplifier la télépathie de Xavier", "Rendre les mutants humains", "Voyager entre les univers", "Contrôler le métal", "", "Cette machine décuple la télépathie de Xavier pour repérer les mutants partout sur Terre."],
+      ["Dans Doomsday, d'où viennent les X-Men annoncés (Xavier, Magneto, Cyclope…) ?", "Des anciens films X-Men, avec les mêmes acteurs", "D'une nouvelle équipe montée par Sam Wilson", "Du Wakanda", "De Terre-828, l'univers des 4 Fantastiques", "", "Patrick Stewart, Ian McKellen, James Marsden ou Alan Cumming reprennent leurs rôles des films X-Men des années 2000."],
       ["Quelle magie unique possède Wanda ?", "La magie du chaos", "La magie des runes", "La magie du temps", "La magie des éléments", "", "Une magie rare et instable, capable de réécrire la réalité. Elle fait de Wanda la Sorcière Rouge."],
+      ["Quel est le pouvoir d'America Chavez ?", "Ouvrir des portails entre les univers", "Lire dans les pensées", "Arrêter le temps", "Se rendre invisible", "", "Elle ouvre des portails en forme d'étoile. Elle en a ouvert dans Doctor Strange in the Multiverse of Madness."],
       ["Qui ramène Sue Storm à la vie à la fin des 4 Fantastiques : Premiers Pas ?", "Son bébé Franklin", "Galactus", "La Surfeuse d'argent", "Doom", "", "Franklin a des pouvoirs cosmiques : il la ramène à la vie après le combat contre Galactus."],
-      ["Quel métier exerce Bucky dans Thunderbolts* ?", "Membre du Congrès américain", "Directeur de la CIA", "Président des États-Unis", "Agent de la TVA", "", "Bucky a quitté le combat pour la politique : il est élu au Congrès."]
+      ["Quel métier exerce Bucky dans Thunderbolts* ?", "Membre du Congrès américain", "Directeur de la CIA", "Président des États-Unis", "Agent de la TVA", "", "Bucky a quitté le combat pour la politique : il est élu au Congrès."],
+      ["Qui forme les futurs Young Avengers avec Kate Bishop ?", "Kamala Khan (Miss Marvel)", "Shuri", "Yelena", "Wanda", "", "À la fin de The Marvels, Kamala va recruter Kate Bishop : c'est le début des Young Avengers."]
     ]
   }
 ]
