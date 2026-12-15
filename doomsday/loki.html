@@ -37,6 +37,25 @@ nav button:disabled{opacity:.35}
 .retenir li{counter-increment:r;position:relative;padding:0 0 10px 40px;color:var(--ink)}
 .retenir li::before{content:counter(r);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;border:1px solid var(--or);color:var(--or);font:700 14px/26px var(--titre);text-align:center}
 .retenir b{color:var(--metal)}
+/* Slide finale */
+section.final{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;overflow:hidden;padding:24px 24px 10vh}
+.final .fond{position:absolute;inset:0;background:url(images/doom-final.webp) 50% 15%/cover;opacity:.75;filter:saturate(1.3)}
+.final::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,4,.1) 0%,rgba(2,6,4,.2) 45%,rgba(2,6,4,.85) 75%,#020604 100%)}
+.final>*:not(.fond){position:relative;z-index:1}
+.final .sur{font-family:var(--titre);color:var(--or);letter-spacing:.3em;font-size:clamp(12px,2.4vw,16px);margin:0 0 18px}
+.final h2{font-size:clamp(30px,9.6vw,140px);line-height:1.1;margin:0;letter-spacing:.02em;white-space:nowrap;filter:drop-shadow(0 0 18px rgba(57,242,154,.55)) drop-shadow(0 6px 0 #020604)}
+.final h2 span{display:inline-block;background:linear-gradient(180deg,#fff8e2 0%,#ece0c4 35%,#b08a43 62%,#fff1c9 78%,#8a6a2e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.final .trait{width:min(70%,520px);height:2px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--emer),transparent);box-shadow:0 0 18px var(--emer)}
+@media(prefers-reduced-motion:no-preference){
+.final:not(.vu) .fond,.final:not(.vu) .sur,.final:not(.vu) h2 span,.final:not(.vu) .trait{opacity:0}
+.final.vu .fond{animation:zoom 6s ease-out both}@keyframes zoom{from{transform:scale(1.25);opacity:0}to{transform:scale(1);opacity:.75}}
+.final.vu .sur{animation:monte .6s .1s both}
+.final.vu h2 span{animation:lettre .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.3s + var(--i)*.06s)}
+@keyframes lettre{from{opacity:0;transform:translateY(40px) scale(1.6);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.final.vu h2{animation:lueur 2.6s 1.3s ease-in-out infinite}@keyframes lueur{50%{filter:drop-shadow(0 0 38px rgba(57,242,154,.95)) drop-shadow(0 6px 0 #020604)}}
+.final.vu .trait{animation:trait .8s 1.1s both}@keyframes trait{from{transform:scaleX(0)}}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}}
+}
 .chute{font-family:var(--titre);font-size:clamp(20px,3vw,28px);color:var(--metal);margin-top:6px}
 @media(max-width:760px){.scene img{aspect-ratio:auto;height:min(34vh,56vw)}.fin li{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.deck{scroll-behavior:smooth}}
@@ -108,10 +127,17 @@ nav button:disabled{opacity:.35}
     <ol class="retenir">
       <li><b>Le multivers est libre</b>, et Loki le tient en vie, seul sur son trône.</li>
       <li><b>Les univers se percutent.</b> Ce sont les <em>incursions</em> : quand deux mondes se touchent, l'un des deux disparaît.</li>
-      <li><b>Celui qui demeure avait prévenu</b> : sans la TVA, un danger bien pire allait venir.</li>
+      <li><b>Celui qui demeure avait prévenu</b> : sans la TVA, des dangers bien plus grands pourraient voir le jour…</li>
     </ol>
-    <p class="chute">Ce danger a un visage : <em>Doom</em>.</p>
+    <p class="chute">Le multivers vacille. Et sous le masque, quelqu'un attendait son heure : <em>Doom</em>.</p>
   </div>
+</section>
+
+<section class="final">
+  <div class="fond" aria-hidden="true"></div>
+  <p class="sur">AVENGERS : DOOMSDAY</p>
+  <h2 aria-label="Commençons."><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">M</span><span style="--i:3">M</span><span style="--i:4">E</span><span style="--i:5">N</span><span style="--i:6">Ç</span><span style="--i:7">O</span><span style="--i:8">N</span><span style="--i:9">S</span><span style="--i:10">.</span></h2>
+  <div class="trait" aria-hidden="true"></div>
 </section>
 </div>
 <nav>
@@ -125,7 +151,7 @@ nav button:disabled{opacity:.35}
   pts.innerHTML = slides.map(() => "<i></i>").join("");
   const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
   const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ inline: "start", block: "nearest" });
-  const maj = () => { const i = cur(); [...pts.children].forEach((p, k) => p.classList.toggle("on", k === i)); prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
+  const maj = () => { const i = cur(); slides[i].classList.add("vu"); [...pts.children].forEach((p, k) => p.classList.toggle("on", k === i)); prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
   const prev = document.getElementById("prev"), next = document.getElementById("next");
   prev.onclick = () => go(cur() - 1); next.onclick = () => go(cur() + 1);
   addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur() + 1); if (e.key === "ArrowLeft") go(cur() - 1); });
