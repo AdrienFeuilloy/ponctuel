@@ -22,70 +22,30 @@ h2{font-size:clamp(26px,4vw,42px)}
 p{margin:0 0 12px;color:var(--ink)}
 p.m{color:var(--muted)}
 em{font-style:normal;color:var(--emer);font-weight:600}
-svg{width:100%;max-height:62vh;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.v{stroke:var(--emer);stroke-width:3}.o{stroke:var(--or);stroke-width:3}.f{fill:var(--emer);stroke:none}.fo{fill:var(--or);stroke:none}.d{stroke-dasharray:2 9}
 nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 16px 20px}
 nav button{min-width:48px;min-height:48px;border-radius:12px;border:1px solid rgba(216,179,106,.4);background:rgba(5,17,11,.9);color:var(--ink);font:600 20px system-ui,sans-serif;cursor:pointer}
 nav button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 nav button:disabled{opacity:.35}
 .pts{display:flex;gap:8px}.pts i{width:8px;height:8px;border-radius:50%;background:rgba(216,179,106,.3)}.pts i.on{background:var(--or)}
 
-svg .g{fill:url(#lueur)}svg .c{fill:#0a2a1b;stroke:var(--or);stroke-width:2}svg .p{fill:#06170e;stroke:none}svg .w{fill:var(--emer);stroke:none}svg .y{fill:var(--or);stroke:none}svg .t{fill:none;stroke:var(--emer);stroke-width:2.5}svg .u{fill:none;stroke:var(--or);stroke-width:2}
-.pic{border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(57,242,154,.16),transparent 70%)}
-@media(max-width:760px){section{grid-template-columns:1fr;align-content:center;gap:12px;padding:20px 20px}svg{max-height:34vh}body{font-size:16px}}
+@media(max-width:760px){section{grid-template-columns:1fr;align-content:center;gap:12px;padding:20px 20px}body{font-size:16px}}
 
 .scene{border-radius:20px;overflow:hidden;border:1px solid rgba(216,179,106,.28);background:#030a06;box-shadow:0 20px 60px -20px rgba(57,242,154,.25)}
-.scene svg{display:block;width:100%;height:auto;max-height:none}
+.scene img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .retenir{margin:0 0 14px;padding:0;list-style:none;counter-reset:r}
 .retenir li{counter-increment:r;position:relative;padding:0 0 10px 40px;color:var(--ink)}
 .retenir li::before{content:counter(r);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;border:1px solid var(--or);color:var(--or);font:700 14px/26px var(--titre);text-align:center}
 .retenir b{color:var(--metal)}
 .chute{font-family:var(--titre);font-size:clamp(20px,3vw,28px);color:var(--metal);margin-top:6px}
-@media(max-width:760px){.scene{max-height:36vh}.scene svg{height:36vh;width:100%}.fin li{font-size:15px}}
-@media(prefers-reduced-motion:no-preference){
-.flotte{animation:flotte 5s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-6px)}}
-.yeux{animation:clign 4s infinite}@keyframes clign{0%,92%,100%{opacity:1}95%{opacity:.2}}
-.tourne{animation:tourne 8s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
-.porte{animation:porte 2.5s ease-in-out infinite}@keyframes porte{50%{opacity:.7}}
-.aiguille{transform-origin:200px 105px;animation:tourne 6s linear infinite}.aiguille.lente{animation-duration:40s}
-.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.6;transform:scale(1.08)}}
-.alarme{animation:porte .8s infinite}
-.fils path{stroke-dasharray:6 10;animation:file 1.4s linear infinite}@keyframes file{to{stroke-dashoffset:-32}}
-section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pousse 2.2s ease-out forwards}@keyframes pousse{to{stroke-dashoffset:0}}
-.gauche{animation:g 3s ease-in-out infinite}.droite{animation:d 3s ease-in-out infinite}@keyframes g{50%{transform:translateX(6px)}}@keyframes d{50%{transform:translateX(-6px)}}
-.etoiles circle{animation:porte 3s ease-in-out infinite}
-}
+@media(max-width:760px){.scene img{aspect-ratio:auto;height:min(34vh,56vw)}.fin li{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.deck{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<radialGradient id="lueur"><stop offset="0" stop-color="#39f29a" stop-opacity=".9"/><stop offset=".45" stop-color="#39f29a" stop-opacity=".25"/><stop offset="1" stop-color="#39f29a" stop-opacity="0"/></radialGradient>
-<radialGradient id="lorange"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset=".5" stop-color="#ff8a1f" stop-opacity=".25"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
-<radialGradient id="bleu"><stop offset="0" stop-color="#e8fbff"/><stop offset=".45" stop-color="#5fd4ff"/><stop offset="1" stop-color="#1257a8"/></radialGradient>
-<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05140d"/><stop offset=".7" stop-color="#173322"/><stop offset="1" stop-color="#4a3a1c"/></linearGradient>
-<linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5228"/><stop offset="1" stop-color="#2a1e0c"/></linearGradient>
-<linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2e14"/><stop offset="1" stop-color="#120c04"/></linearGradient>
-<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset=".35" stop-color="#d8b36a"/><stop offset=".7" stop-color="#8a6a2e"/><stop offset="1" stop-color="#e9cf8f"/></linearGradient>
-<linearGradient id="vert" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6b45"/><stop offset="1" stop-color="#062013"/></linearGradient>
-<linearGradient id="tva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1d0c"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
-<filter id="flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-</defs></svg>
 <div class="deck" id="deck">
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <g class="etoiles"></g>
-    <circle cx="200" cy="150" r="140" fill="url(#lueur)" opacity=".55"/>
-    <g class="flotte">
-      <path d="M128 120C92 96 70 50 92 12c6 40 26 66 58 84z" fill="url(#metal)"/>
-      <path d="M272 120c36-24 58-70 36-108-6 40-26 66-58 84z" fill="url(#metal)"/>
-      <path d="M118 122q82-46 164 0l-10 96q-72 34-144 0z" fill="url(#metal)"/>
-      <path d="M150 150h100l-8 66q-42 18-84 0z" fill="#06170e"/>
-      <path d="M163 166h28M209 166h28" stroke="#39f29a" stroke-width="7" stroke-linecap="round" class="yeux"/>
-      <path d="M200 96v118" stroke="#8a6a2e" stroke-width="3" opacity=".6"/>
-    </g>
-  </svg></div>
+  <div class="scene"><img src="images/loki-1.webp" alt="Loki, l'affiche de la série"></div>
   <div class="txt">
     <p class="ep">Avant le cinéma</p>
     <h1>Loki <b>en 2 minutes</b></h1>
@@ -95,21 +55,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <rect width="400" height="300" fill="url(#ciel)"/>
-    <g class="etoiles" data-h="150"></g>
-    <circle cx="300" cy="196" r="60" fill="url(#lorange)"/>
-    <path d="M0 210q90-40 190-10t210-14V300H0z" fill="url(#dune1)"/>
-    <path d="M0 250q120-34 230-6t170-4V300H0z" fill="url(#dune2)"/>
-    <rect x="276" y="128" width="48" height="76" rx="3" fill="#ffb347" class="porte"/>
-    <rect x="282" y="134" width="36" height="70" fill="#fff0d0" opacity=".85"/>
-    <path d="M276 204l-40 40h136l-48-40z" fill="#ffb347" opacity=".18"/>
-    <g transform="translate(120 222)">
-      <circle r="34" fill="url(#bleu)" opacity=".35" filter="url(#flou)"/>
-      <g class="tourne"><path d="M0-16 14-8v16L0 16-14 8v-16z" fill="url(#bleu)"/><path d="M0-16 14-8 0 0-14-8zM0 0v16" fill="none" stroke="#e8fbff" stroke-width="1.2" opacity=".8"/></g>
-    </g>
-    <g fill="#020604"><path d="M166 238v-34q0-8 6-10l4-8 3 6 3-6 3 8q6 2 6 10v34h-6v-22h-2v22z"/><path d="M168 196l-6-12 9 8zM186 196l6-12-9 8z" fill="#d8b36a"/></g>
-  </svg></div>
+  <div class="scene"><img src="images/loki-2.webp" alt="Les agents de la TVA arrêtent Loki dans le désert" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Le point de départ : Endgame</p>
     <h2>Un Loki en fuite</h2>
@@ -118,23 +64,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <rect width="400" height="300" fill="url(#tva)"/>
-    <path d="M0 0h400v40H0z" fill="#1a1208"/>
-    <g fill="#ffb347" opacity=".25"><rect x="30" y="0" width="14" height="300"/><rect x="356" y="0" width="14" height="300"/></g>
-    <circle cx="200" cy="105" r="70" fill="url(#lorange)" opacity=".6"/>
-    <circle cx="200" cy="105" r="52" fill="#f3e3c0" stroke="#3a2a12" stroke-width="6"/>
-    <g stroke="#3a2a12" stroke-width="3"><path d="M200 60v8M200 142v8M155 105h8M237 105h8"/></g>
-    <path d="M200 105V72" stroke="#3a2a12" stroke-width="5" stroke-linecap="round" class="aiguille lente"/>
-    <path d="M200 105h26" stroke="#3a2a12" stroke-width="4" stroke-linecap="round" class="aiguille"/>
-    <circle cx="200" cy="105" r="5" fill="#d8b36a"/>
-    <g fill="#1a1208">
-      <path d="M40 230h90v10H40zM48 240h6v40h-6zM116 240h6v40h-6z"/><rect x="62" y="206" width="40" height="24" rx="3" fill="#39f29a" opacity=".85"/>
-      <path d="M270 230h90v10h-90zM278 240h6v40h-6zM346 240h6v40h-6z"/><rect x="292" y="206" width="40" height="24" rx="3" fill="#39f29a" opacity=".85"/>
-      <path d="M155 250h90v8h-90zM162 258h6v30h-6zM232 258h6v30h-6z"/><rect x="178" y="230" width="44" height="20" rx="3" fill="#39f29a" opacity=".85"/>
-    </g>
-    <g fill="#020604"><path d="M196 300v-38q0-8 6-10l4-8 3 6 3-6 3 8q6 2 6 10v38z" transform="translate(-140 0)"/><path d="M196 300v-40q0-10 12-10t12 10v40z" transform="translate(110 0)"/></g>
-  </svg></div>
+  <div class="scene"><img src="images/loki-3.webp" alt="Loki à la TVA avec Mobius" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Saison 1</p>
     <h2>Le secret de la TVA</h2>
@@ -143,21 +73,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <g class="etoiles"></g>
-    <g fill="none" stroke-linecap="round" class="pousse">
-      <path d="M10 150H150" stroke="#d8b36a" stroke-width="5"/>
-      <g stroke="#39f29a" stroke-width="2.2">
-        <path d="M150 150C220 150 250 40 395 20"/><path d="M150 150C220 150 260 80 395 70"/><path d="M150 150C230 150 280 115 395 112"/>
-        <path d="M150 150H395"/><path d="M150 150C230 150 280 185 395 188"/><path d="M150 150C220 150 260 220 395 230"/>
-        <path d="M150 150C220 150 250 260 395 282"/>
-        <path d="M250 74q40-30 120-50M268 112q50-10 100 20M280 188q40 30 90 10M262 220q50 0 80 50" stroke-width="1.4" opacity=".7"/>
-      </g>
-    </g>
-    <circle cx="150" cy="150" r="40" fill="url(#lueur)"/>
-    <circle cx="150" cy="150" r="7" fill="#fff1c9"/>
-    <text x="16" y="138" fill="#d8b36a" font-family="Cinzel,serif" font-size="13" font-weight="600">ligne sacrée</text>
-  </svg></div>
+  <div class="scene"><img src="images/loki-4.webp" alt="L'écran de la TVA : la ligne sacrée qui se ramifie" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Fin de la saison 1</p>
     <h2>Le multivers est libéré</h2>
@@ -166,21 +82,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <rect width="400" height="300" fill="#030a06"/>
-    <g class="fils" stroke="#39f29a" fill="none" stroke-width="1.6" opacity=".85">
-      <path d="M200 120C190 60 120 30 20 0"/><path d="M200 120C195 60 160 20 110 0"/><path d="M200 120V0"/><path d="M200 120C205 60 240 20 290 0"/><path d="M200 120C210 60 280 30 380 0"/>
-      <path d="M200 120C180 80 80 70 0 60"/><path d="M200 120C220 80 320 70 400 60"/>
-    </g>
-    <circle cx="200" cy="150" r="90" fill="url(#lueur)" class="pulse"/>
-    <path d="M140 110h120l20 120H120z" fill="url(#vert)" stroke="#d8b36a" stroke-width="3"/>
-    <path d="M160 128h80l10 70h-100z" fill="#020604"/>
-    <circle cx="200" cy="162" r="22" fill="url(#lueur)" class="pulse"/>
-    <circle cx="200" cy="162" r="9" fill="#e8fff4"/>
-    <path d="M110 230h180v16H110zM130 246h12v54h-12zM258 246h12v54h-12z" fill="#2a2010" stroke="#d8b36a" stroke-width="2"/>
-    <g fill="#ffb347"><circle cx="150" cy="238" r="3"/><circle cx="250" cy="238" r="3"/><circle cx="200" cy="238" r="3" class="alarme"/></g>
-    <g fill="#020604"><path d="M60 300v-40q0-9 7-11l4-9 3 7 3-7 4 9q7 2 7 11v40z"/><path d="M320 300v-42q0-11 13-11t13 11v42z"/></g>
-  </svg></div>
+  <div class="scene"><img src="images/loki-5.webp" alt="La machine à tisser le temps qui surchauffe" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Saison 2</p>
     <h2>La machine à tisser le temps</h2>
@@ -189,20 +91,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section>
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <g class="etoiles"></g>
-    <circle cx="200" cy="110" r="130" fill="url(#lueur)" opacity=".5"/>
-    <g fill="none" stroke="#39f29a" stroke-linecap="round" class="pousse">
-      <path d="M200 210V120" stroke-width="5"/>
-      <path d="M200 160C170 120 110 110 60 60M200 160C230 120 290 110 340 60M200 130C180 90 150 50 130 10M200 130C220 90 250 50 270 10M200 120V8M200 180C160 160 80 160 30 130M200 180C240 160 320 160 370 130" stroke-width="2.6"/>
-      <path d="M110 92q-30-10-40-40M290 92q30-10 40-40M150 50q-25 0-40-20M250 50q25 0 40-20M80 150q-20 10-50 0M320 150q20 10 50 0" stroke-width="1.5" opacity=".75"/>
-    </g>
-    <g fill="#bfffe0"><circle cx="60" cy="60" r="6"/><circle cx="340" cy="60" r="6"/><circle cx="130" cy="10" r="5"/><circle cx="270" cy="10" r="5"/><circle cx="200" cy="8" r="6"/><circle cx="30" cy="130" r="5"/><circle cx="370" cy="130" r="5"/><circle cx="70" cy="52" r="3"/><circle cx="330" cy="52" r="3"/><circle cx="110" cy="30" r="3"/><circle cx="290" cy="30" r="3"/><circle cx="30" cy="150" r="3"/><circle cx="370" cy="150" r="3"/></g>
-    <path d="M150 300V236q0-10 10-10h80q10 0 10 10v64z" fill="#2a2010" stroke="#d8b36a" stroke-width="3"/>
-    <path d="M160 226V180l10-14v60zM240 226V180l-10-14v60z" fill="url(#metal)"/>
-    <g fill="#020604"><path d="M184 290v-58q0-10 8-12l4-9 4 7 4-7 4 9q8 2 8 12v58z"/></g>
-    <path d="M190 212l-8-16 12 10zM210 212l8-16-12 10z" fill="#d8b36a"/>
-  </svg></div>
+  <div class="scene"><img src="images/loki-6.webp" alt="Loki sur son trône, au bout du temps" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Fin de la saison 2</p>
     <h2>Le dieu des histoires</h2>
@@ -211,19 +100,7 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 </section>
 
 <section class="fin">
-  <div class="scene"><svg viewBox="0 0 400 300" aria-hidden="true">
-    <g class="etoiles"></g>
-    <g class="gauche"><circle cx="110" cy="190" r="80" fill="#0b3a25"/><path d="M40 160q60 18 140-4M34 200q70 16 150-2M60 240q50 10 100-6" stroke="#39f29a" stroke-width="2" fill="none" opacity=".6"/></g>
-    <g class="droite"><circle cx="290" cy="190" r="80" fill="#2a2010"/><path d="M220 158q60 16 140-6M216 196q70 18 150 0M240 238q50 10 100-4" stroke="#d8b36a" stroke-width="2" fill="none" opacity=".6"/></g>
-    <circle cx="200" cy="190" r="46" fill="url(#lueur)" class="pulse"/>
-    <path d="M200 140l8 38 30 12-30 10-8 40-8-40-30-10 30-12z" fill="#fff1c9" class="pulse"/>
-    <g transform="translate(200 62)">
-      <path d="M-58 60q0-70 58-80q58 10 58 80q-20-8-30-34q-28 8-56 0q-10 26-30 34z" fill="url(#vert)"/>
-      <path d="M-26-6q26-10 52 0l-4 52q-22 12-44 0z" fill="url(#metal)"/>
-      <path d="M-18 12h12M6 12h12" stroke="#020604" stroke-width="5" stroke-linecap="round"/>
-      <path d="M-10 32h20" stroke="#020604" stroke-width="3"/>
-    </g>
-  </svg></div>
+  <div class="scene"><img src="images/loki-7.webp" alt="L'arbre des mondes" loading="lazy"></div>
   <div class="txt">
     <p class="ep">Et maintenant, Doomsday</p>
     <h2>Ce qu'il faut retenir</h2>
@@ -244,12 +121,10 @@ section.vu .pousse path{stroke-dasharray:600;stroke-dashoffset:600;animation:pou
 <script>
 {
   const deck = document.getElementById("deck"), slides = [...deck.children], pts = document.getElementById("pts");
-  document.querySelectorAll(".etoiles").forEach(g => { const H = +g.dataset.h || 300; let s = ""; for (let k = 0; k < 40; k++) s += `<circle cx="${(k*97)%400}" cy="${(k*61)%H}" r="${k%3?0.8:1.4}" fill="#e9f5ee" opacity="${0.3+(k%5)/8}" style="animation-delay:${(k%7)/2}s"/>`; g.innerHTML = s; });
-  const vu = () => slides[cur()].classList.add("vu");
   pts.innerHTML = slides.map(() => "<i></i>").join("");
   const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
   const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ inline: "start", block: "nearest" });
-  const maj = () => { const i = cur(); vu(); [...pts.children].forEach((p, k) => p.classList.toggle("on", k === i)); prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
+  const maj = () => { const i = cur(); [...pts.children].forEach((p, k) => p.classList.toggle("on", k === i)); prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
   const prev = document.getElementById("prev"), next = document.getElementById("next");
   prev.onclick = () => go(cur() - 1); next.onclick = () => go(cur() + 1);
   addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur() + 1); if (e.key === "ArrowLeft") go(cur() - 1); });
