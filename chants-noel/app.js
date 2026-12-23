@@ -56,27 +56,6 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   })();
 }
 
-// ---- Deezer : le son sort de l'appli Deezer, la page fait tourner sa propre horloge ----
-const horloge = {
-  depart: null, arret: 0,
-  getCurrentTime() { return this.depart === null ? this.arret : (Date.now() - this.depart) / 1000; },
-  getDuration() { return (lignes.at(-1)?.t || 0) + 6; },
-  playVideo(t = this.arret) { this.depart = Date.now() - t * 1000; etat(true); },
-  pauseVideo() { this.arret = this.getCurrentTime(); this.depart = null; etat(false); },
-  zero() { this.depart = null; this.arret = 0; },
-};
-const deezer = () => page.contains("deezer");
-const son = () => deezer() ? horloge : lecteur;
-let veille = null;
-function etat(joue) {
-  page.toggle("joue", joue);
-  $("lecture").setAttribute("aria-label", joue ? "Pause" : "Lecture");
-  // Sans vidéo, le téléphone se mettrait en veille au milieu du chant.
-  if (joue && deezer()) navigator.wakeLock?.request("screen").then((v) => { veille?.release(); veille = v; }, () => {});
-  else { veille?.release(); veille = null; }
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden && deezer() && page.contains("joue")) etat(true); });
-
 // ---- Paroles ----
 const lireLRC = (texte) => [...texte.matchAll(/^\[(\d+):([\d.]+)\] ?(.*)$/gm)].map(([, m, s, mots]) => ({ t: m * 60 + +s, mots: mots.trim() }));
 // Dernière ligne commencée à l'instant t, -1 avant la première.
@@ -90,21 +69,12 @@ async function chargerParoles(ch) {
     if (ch !== courant) return;
     lignes = lireLRC(texte);
   } catch { if (ch === courant) $("info").textContent = "Paroles introuvables sans connexion. La musique, elle, peut tourner."; }
-  for (const l of lignes) {
-    const p = document.createElement("p"), mots = l.mots || "♪";
-    if (deezer() && l.mots) {
-      const b = Object.assign(document.createElement("button"), { type: "button", textContent: mots });
-      b.onclick = () => { horloge.playVideo(l.t + decalage); suivre(); };
-      p.append(b);
-    } else p.textContent = mots;
-    $("lignes").append(p);
-  }
+  for (const l of lignes) { const p = document.createElement("p"); p.textContent = l.mots || "♪"; $("lignes").append(p); }
   $("paroles").hidden = $("reglage").hidden = !lignes.length;
   if (lignes.length) suivre();
 }
 function suivre() {
-  const t = son()?.getCurrentTime?.() || 0, duree = son()?.getDuration?.() || 0;
-  if (deezer() && page.contains("joue") && lignes.length && t > duree) { horloge.zero(); etat(false); $("bras").style.setProperty("--bras", "0deg"); return; }
+  const t = lecteur?.getCurrentTime?.() || 0, duree = lecteur?.getDuration?.() || 0;
   // Le bras avance du bord vers le centre au fil du chant.
   if (page.contains("joue")) $("bras").style.setProperty("--bras", 29 + 18 * (duree ? t / duree : 0) + "deg");
   const i = ligneA(lignes, t - decalage + .25);
@@ -124,15 +94,15 @@ for (const b of document.querySelectorAll("#reglage button")) b.onclick = () => 
 let lecteur = null, pret = false;
 window.onYouTubeIframeAPIReady = () => {
   lecteur = new YT.Player("yt", { playerVars: { playsinline: 1, rel: 0 }, events: {
-    onReady: () => { pret = true; if (courant && !deezer()) lecteur.loadVideoById(courant.video); },
+    onReady: () => { pret = true; if (courant) lecteur.loadVideoById(courant.video); },
     onStateChange: ({ data }) => {
-      if (data === 3 || deezer()) return;
-      etat(data === 1);
+      if (data === 3) return;
+      page.toggle("joue", data === 1);
+      $("lecture").setAttribute("aria-label", data === 1 ? "Pause" : "Lecture");
       if (data === 0) $("bras").style.setProperty("--bras", "0deg");
     },
     onError: () => {
-      if (deezer()) return;
-      etat(false); $("bras").style.setProperty("--bras", "0deg");
+      page.remove("joue"); $("bras").style.setProperty("--bras", "0deg");
       $("info").innerHTML = `Ce disque est rayé ici. <a href="https://www.youtube.com/watch?v=${courant.video}" target="_blank" rel="noopener">L'écouter sur YouTube</a>`;
     },
   } });
@@ -143,28 +113,26 @@ setInterval(suivre, 150);
 function poser(ch, bouton) {
   courant = ch; decalage = +localStorage.getItem(cle(ch)) || 0;
   for (const b of document.querySelectorAll(".pochette")) b.setAttribute("aria-pressed", b === bouton);
-  horloge.zero(); etat(false); page.remove("pose"); void $("platine").offsetWidth; page.add("charge", "pose");
+  page.remove("joue", "pose"); void $("platine").offsetWidth; page.add("charge", "pose");
   $("bras").style.setProperty("--bras", "0deg");
   $("rond").setAttribute("fill", ch.fond);
   $("macaron").innerHTML = MOTIFS[ch.motif].flatMap((r, y) => [...r].map((c, x) => c === "#" ? `<rect x="${136 + x * 5}" y="${124 + y * 5}" width="5.2" height="5.2" fill="${ch.fil}"/>` : "")).join("");
   $("titre").textContent = ch.titre; $("info").textContent = ""; $("lecture").disabled = false;
-  $("deezer").hidden = !deezer(); $("deezer").querySelector("a").href = "https://www.deezer.com/track/" + ch.deezer;
   chargerParoles(ch);
-  if (deezer()) lecteur?.pauseVideo?.();
-  else if (pret) lecteur.loadVideoById(ch.video);
-  $("scene").scrollIntoView({ behavior: "smooth" });
+  if (pret) lecteur.loadVideoById(ch.video);
+  if (teleVoulue) tele(true); else $("scene").scrollIntoView({ behavior: "smooth" });
 }
-$("lecture").onclick = () => {
-  if (page.contains("joue")) return son().pauseVideo();
-  // Premier appui en mode Deezer : on part de la première ligne chantée.
-  if (deezer()) horloge.playVideo(horloge.arret || (lignes[0]?.t ?? 0) + decalage);
-  else if (pret) lecteur.playVideo();
+$("lecture").onclick = () => { if (pret) page.contains("joue") ? lecteur.pauseVideo() : lecteur.playVideo(); };
+
+// ---- Mode télé : reste actif d'un disque à l'autre, jusqu'à la sortie du plein écran ----
+let teleVoulue = false;
+function tele(oui) { page.toggle("tele", oui); dispatchEvent(new Event("resize")); }
+$("tele").onclick = async () => {
+  teleVoulue = true; tele(true);
+  try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch { /* refusé ou absent : la page remplit quand même la fenêtre */ }
 };
-for (const r of document.querySelectorAll("#source input")) {
-  if (r.value === localStorage.getItem("chantsNoel.source")) { r.checked = true; page.toggle("deezer", r.value === "deezer"); }
-  r.onchange = () => {
-    localStorage.setItem("chantsNoel.source", r.value);
-    page.toggle("deezer", r.value === "deezer");
-    if (courant) poser(courant, document.querySelector('.pochette[aria-pressed="true"]'));
-  };
-}
+$("disques").onclick = () => {
+  if (!document.fullscreenElement) teleVoulue = false;
+  tele(false); $("bac").scrollIntoView({ block: "center" });
+};
+addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) { teleVoulue = false; tele(false); } else { active = null; suivre(); } });

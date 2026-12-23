@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#3f7fc4">
 <title>Chants de Noël</title>
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
@@ -58,17 +58,10 @@
       <button id="lecture" type="button" aria-label="Lecture" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jouer" d="M8 5v14l11-7z"/><path class="pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
     </div>
     <div id="chant">
-      <fieldset id="source">
-        <legend>Musique</legend>
-        <label><input type="radio" name="source" value="youtube" checked><span>YouTube</span></label>
-        <label><input type="radio" name="source" value="deezer"><span>Deezer, sans pub</span></label>
-      </fieldset>
+      <button id="disques" type="button">Les disques</button>
       <h2 id="titre">Choisis un disque</h2>
       <p id="info">Pose-le sur la platine, et tout le monde chante.</p>
-      <div id="deezer" hidden>
-        <a target="_blank" rel="noopener">Ouvrir dans Deezer</a>
-        <p>Lance le titre, puis reviens ici. Touche la ligne au moment où elle est chantée, les paroles suivent.</p>
-      </div>
+      <button id="tele" type="button">Mode télé</button>
       <div id="paroles" hidden><div id="lignes"></div></div>
       <div id="reglage" hidden>
         <span>Décalage des paroles</span>
@@ -79,7 +72,7 @@
   </section>
   <ul id="bac" aria-label="Les disques"></ul>
 </main>
-<script src="chants.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="chants.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

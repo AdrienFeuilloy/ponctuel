@@ -1,7 +1,7 @@
-// Un chant = un disque : couleurs et motif du tricot de la pochette, vidéo YouTube, titre Deezer (même enregistrement), paroles horodatées.
+// Un chant = un disque : couleurs et motif du tricot de la pochette, vidéo YouTube, paroles horodatées.
 // Les paroles doivent correspondre à la version de la vidéo. `lrclib` : paroles chargées à la lecture depuis lrclib.net.
 const CHANTS = [
-  { id: "douce-nuit", titre: "Douce nuit", fond: "#2b5fa8", fil: "#fff4d6", motif: "etoile", video: "LfPGrkr3ipw", deezer: 401427392, paroles: `
+  { id: "douce-nuit", titre: "Douce nuit", fond: "#2b5fa8", fil: "#fff4d6", motif: "etoile", video: "LfPGrkr3ipw", paroles: `
 [00:09.52] Douce nuit, sainte nuit
 [00:17.52] Dans les cieux, l'astre luit
 [00:25.78] Le mystère aujourd'hui s'accomplit
@@ -21,7 +21,7 @@ const CHANTS = [
 [02:21.27] Vers son humble berceau
 [02:29.52] Vers son humble berceau
 [02:35.61]` },
-  { id: "divin-enfant", titre: "Il est né le divin enfant", fond: "#c8283c", fil: "#fff6ea", motif: "cloche", video: "Xqo2q1XKwog", deezer: 401427402, paroles: `
+  { id: "divin-enfant", titre: "Il est né le divin enfant", fond: "#c8283c", fil: "#fff6ea", motif: "cloche", video: "Xqo2q1XKwog", paroles: `
 [00:09.58] Il est né le divin Enfant
 [00:14.21] Jouez hautbois, résonnez musettes
 [00:19.27] Il est né le divin Enfant
@@ -51,8 +51,8 @@ const CHANTS = [
 [02:14.31] Il est né le divin Enfant
 [02:19.19] Chantons tous son avènement
 [02:24.03]` },
-  { id: "vive-le-vent", titre: "Vive le vent", fond: "#1c93a8", fil: "#ffffff", motif: "flocon", video: "kBXp_F24YSM", deezer: 401427382, lrclib: 12480505 },
-  { id: "sapin", titre: "Mon beau sapin", fond: "#1f7a45", fil: "#ffe08a", motif: "sapin", video: "BbVpG9vaAJk", deezer: 401427372, paroles: `
+  { id: "vive-le-vent", titre: "Vive le vent", fond: "#1c93a8", fil: "#ffffff", motif: "flocon", video: "kBXp_F24YSM", lrclib: 12480505 },
+  { id: "sapin", titre: "Mon beau sapin", fond: "#1f7a45", fil: "#ffe08a", motif: "sapin", video: "BbVpG9vaAJk", paroles: `
 [00:14.83] Mon beau sapin, roi des forêts
 [00:20.06] Que j'aime ta verdure !
 [00:24.51] Quand, par l'hiver, bois et guérets
@@ -74,8 +74,8 @@ const CHANTS = [
 [01:49.90] Mon beau sapin, tes verts sommets
 [01:54.89] M'offrent la douce image
 [01:59.98]` },
-  { id: "petit-papa", titre: "Petit Papa Noël", fond: "#e2483a", fil: "#fff6ea", motif: "cadeau", video: "iKA-advsWVM", deezer: 401427362, lrclib: 14570266 },
-  { id: "anges", titre: "Les anges dans nos campagnes", fond: "#f0a52b", fil: "#a3202f", motif: "coeur", video: "hyNcjfx5chs", deezer: 4765428, paroles: `
+  { id: "petit-papa", titre: "Petit Papa Noël", fond: "#e2483a", fil: "#fff6ea", motif: "cadeau", video: "iKA-advsWVM", lrclib: 14570266 },
+  { id: "anges", titre: "Les anges dans nos campagnes", fond: "#f0a52b", fil: "#a3202f", motif: "coeur", video: "hyNcjfx5chs", paroles: `
 [00:08.18] Les anges dans nos campagnes
 [00:13.50] Ont entonné l'hymne des cieux
 [00:18.99] Et l'écho de nos montagnes
@@ -95,7 +95,7 @@ const CHANTS = [
 [02:21.52] Gloria in excelsis Deo
 [02:37.39] Gloria in excelsis Deo
 [02:56.08]` },
-  { id: "minuit", titre: "Minuit, chrétiens", fond: "#6c3a86", fil: "#ffd76b", motif: "etoile", video: "gO8aqal6Q1E", deezer: 2581899572, paroles: `
+  { id: "minuit", titre: "Minuit, chrétiens", fond: "#6c3a86", fil: "#ffd76b", motif: "etoile", video: "gO8aqal6Q1E", paroles: `
 [00:05.70] Minuit, chrétiens, c'est l'heure solennelle
 [00:12.70] Où l'Homme-Dieu descendit jusqu'à nous
 [00:19.56] Pour effacer la tache originelle
