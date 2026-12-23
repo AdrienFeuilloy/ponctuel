@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const page = document.body.classList;
-const cle = (ch) => "chantsNoel.decalage." + ch.id;
+const cle = (ch) => "chantsNoel.decalage." + ch.video;
 
 // ---- Pochettes en tricot : chaque # est une maille ----
 const MOTIFS = {
@@ -63,14 +63,24 @@ const lireLRC = (texte) => [...texte.matchAll(/^\[(\d+):([\d.]+)\] ?(.*)$/gm)].m
 const ligneA = (lignes, t) => lignes.findLastIndex((l) => l.t <= t);
 
 let courant = null, lignes = [], active = null, decalage = 0;
+// Gardées sur l'appareil après la première lecture, pour ne plus dépendre du site.
+async function parolesEnLigne(id) {
+  const copie = "chantsNoel.paroles." + id, gardees = localStorage.getItem(copie);
+  if (gardees) return gardees;
+  const r = await fetch("https://lrclib.net/api/get/" + id), texte = r.ok && (await r.json()).syncedLyrics;
+  if (!texte) throw new Error("paroles absentes");
+  try { localStorage.setItem(copie, texte); } catch { /* stockage plein ou refusé */ }
+  return texte;
+}
 async function chargerParoles(ch) {
-  lignes = []; active = null; $("lignes").textContent = "";
+  lignes = []; active = null; decalage = +localStorage.getItem(cle(ch)) || 0; $("lignes").textContent = "";
   try {
-    const texte = ch.paroles ?? (await (await fetch("https://lrclib.net/api/get/" + ch.lrclib)).json()).syncedLyrics;
+    const texte = ch.paroles ?? (ch.lrclib ? await parolesEnLigne(ch.lrclib) : "");
     if (ch !== courant) return;
     lignes = lireLRC(texte);
   } catch { if (ch === courant) $("info").textContent = "Paroles introuvables sans connexion. La musique, elle, peut tourner."; }
   for (const l of lignes) { const p = document.createElement("p"); p.textContent = l.mots || "♪"; $("lignes").append(p); }
+  page.toggle("video-seule", !lignes.length);
   $("paroles").hidden = $("reglage").hidden = !lignes.length;
   if (lignes.length) suivre();
 }
@@ -112,7 +122,7 @@ document.head.append(Object.assign(document.createElement("script"), { src: "htt
 setInterval(suivre, 150);
 
 function poser(ch, bouton) {
-  courant = ch; decalage = +localStorage.getItem(cle(ch)) || 0;
+  courant = ch;
   for (const b of document.querySelectorAll(".pochette")) b.setAttribute("aria-pressed", b === bouton);
   page.remove("joue", "pose"); void $("platine").offsetWidth; page.add("charge", "pose");
   $("bras").style.setProperty("--bras", "0deg");

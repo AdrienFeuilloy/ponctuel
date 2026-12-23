@@ -110,6 +110,11 @@ h2 { margin: 0; font: 400 1.75rem/1.1 "Bagel Fat One", "Baloo 2", sans-serif; co
 .tele #cadre { width: min(38vh, 36vw); min-width: 200px; border-width: 1vh; align-self: start; }
 .tele #chant { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; padding: 0; }
 .tele h2 { font-size: 6vh; }
+/* Pas de paroles à afficher : la vidéo, qui les montre, prend toute la place. */
+.tele.video-seule #scene { grid-template: minmax(0, 1fr) / minmax(0, 34vw) minmax(0, 1fr); }
+.tele.video-seule #platine { width: min(56vh, 32vw); align-self: center; }
+.tele.video-seule #cadre { grid-column: 2; grid-row: 1; width: min(100%, 118vh); align-self: end; margin-bottom: 14vh; }
+.tele.video-seule #chant { grid-row: 1; align-self: start; }
 .tele #disques { display: block; position: fixed; z-index: 2; right: 2vw; bottom: 3vh; margin: 0; padding: 0 16px; min-height: 44px; font-size: 1rem; }
 .tele #paroles { flex: 1; height: auto; min-height: 0; margin-bottom: 13vh; }
 .tele #lignes p { font-size: min(6.4vh, 3.6vw); padding: 1.1vh .5vw; }
