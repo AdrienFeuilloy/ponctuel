@@ -44,12 +44,19 @@ h2 { margin: 0; font: 400 1.75rem/1.1 "Bagel Fat One", "Baloo 2", sans-serif; co
 #lignes { position: relative; transition: transform .45s cubic-bezier(.3, .8, .3, 1); }
 #lignes p { margin: 0; padding: 5px 4px; font-weight: 600; font-size: 1.3rem; line-height: 1.2; color: #9a8ca3; text-wrap: balance; transition: color .25s; }
 #lignes p.on { color: var(--encre); font-weight: 800; font-size: 1.75rem; }
-#reglage { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; font-size: 1rem; color: var(--doux); flex-wrap: wrap; }
+#reglage { display: none; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; font-size: 1rem; color: var(--doux); flex-wrap: wrap; }
 #tele, #disques { min-height: 48px; margin-top: 10px; padding: 0 24px; border: 0; border-radius: 24px; background: var(--pin); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 #disques { display: none; }
 #reglage button { min-height: 44px; padding: 4px 16px; border: 2px solid #ddd0e2; border-radius: 22px; background: #fff; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
 #reglage span { flex-basis: 100%; text-align: center; }
-body:not(.tele) #lignes p { cursor: pointer; }
+.regle #reglage { display: flex; }
+.regle #lignes p { cursor: pointer; }
+#regler { min-height: 44px; margin-top: 10px; padding: 4px 18px; border: 2px solid #ddd0e2; border-radius: 22px; background: #fff; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
+#editeur { margin-top: 12px; padding: 14px; border-radius: 16px; background: #fffaf0; color: var(--encre); text-align: left; }
+#editeur label { font-size: 1rem; font-weight: 600; }
+#editeur textarea { display: block; width: 100%; margin: 8px 0 12px; padding: 10px; border: 2px solid #b9a9c2; border-radius: 10px; background: #fff; color: var(--encre); font: 600 1.1rem/1.6 "Baloo 2", system-ui, sans-serif; resize: vertical; }
+#editeur button { min-height: 48px; padding: 0 20px; margin-right: 8px; border: 0; border-radius: 24px; background: var(--pin); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+#editeur #annuler { background: #e9dfec; color: var(--encre); }
 #reglage button:hover { border-color: var(--rouge); }
 #barres { fill: #ffb52e; }
 .barre { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.14); }
@@ -113,7 +120,7 @@ body:not(.tele) #lignes p { cursor: pointer; }
 
 /* Mode télé : tout l'écran, tailles liées à la hauteur, lisible du canapé */
 .tele { overflow: hidden; }
-.tele #bac, .tele #tele, .tele #reglage, .tele #info:empty { display: none; }
+.tele #bac, .tele #tele, .tele #regler, .tele #editeur, .tele #reglage, .tele #info:empty { display: none; }
 .tele main { position: fixed; inset: 0; max-width: none; padding: 0; }
 .tele #scene { height: 100%; margin: 0; padding: 9vh 3vw 4vh; gap: 3vh 3vw; grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
 .tele #platine { width: min(82vh, 43vw); max-width: none; margin: 0 auto; align-self: center; }

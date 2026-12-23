@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#3f7fc4">
 <title>Chants de Noël</title>
 <link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header>
@@ -76,9 +76,15 @@
       <p id="info">Pose-le sur la platine, et tout le monde chante.</p>
       <button id="tele" type="button">Mode télé</button>
       <div id="paroles" hidden><div id="lignes"></div></div>
-      <div id="reglage" hidden>
-        <span>Décalé ? Touche une phrase pile quand elle est chantée.</span>
-        <button type="button" data-d="-0.5">Plus tôt</button><button type="button" data-d="0.5">Plus tard</button><button type="button" data-d="0">Remettre à zéro</button>
+      <div id="editeur" hidden>
+        <label for="texte">Une phrase par ligne. « ♪ » : musique sans paroles.</label>
+        <textarea id="texte" rows="12" spellcheck="false"></textarea>
+        <button id="garder" type="button">Enregistrer le texte</button><button id="annuler" type="button">Annuler</button>
+      </div>
+      <button id="regler" type="button" aria-expanded="false" hidden>Régler les paroles</button>
+      <div id="reglage">
+        <span>Touche une phrase pile quand elle est chantée : elle et la suite se calent dessus.</span>
+        <button type="button" id="reculer">Reculer de 10 s</button><button type="button" data-d="-0.5">Plus tôt</button><button type="button" data-d="0.5">Plus tard</button><button type="button" id="modifier">Modifier le texte</button><button type="button" id="zero">Tout remettre à zéro</button>
       </div>
     </div>
     <div id="cadre"><div id="yt"></div></div>
@@ -86,8 +92,10 @@
   <ul id="bac" aria-label="Les disques"></ul>
   <p id="proposer"><a href="liste.html">Choisir les chants ensemble</a></p>
 </main>
-<script src="chants.js?v=10"></script>
-<script src="decors.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="chants.js?v=11"></script>
+<script src="decors.js?v=11"></script>
+<script src="mqtt.min.js"></script>
+<script src="relais.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

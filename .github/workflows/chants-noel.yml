@@ -19,9 +19,9 @@ jobs:
       - run: npm install --no-save --ignore-scripts mqtt@5.10.1
       - run: node chants-noel/enregistrer.mjs
       - run: |
-          git add chants-noel/liste.json # seulement la liste
+          git add chants-noel/liste.json chants-noel/reglages.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Chants de Noël : liste de la famille"
+          git commit -m "Chants de Noël : liste et réglages de la famille"
           git pull --rebase && git push
