@@ -1,0 +1,45 @@
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-display: swap; src: url("polices/cinzel.woff2") format("woff2"); }
+:root { --bg: #1a0b10; --bg2: #3a1620; --text: #fdf3e3; --muted: #d9bfa6; --or: #f0c36a; --rouge: #b3262e; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, var(--bg2), var(--bg) 75%) var(--bg); }
+#neige { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+main, section { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 36px 16px 64px; }
+h1 { margin: 0; text-align: center; font: 700 2.4rem/1.2 "Cinzel", Georgia, serif; color: var(--or); text-shadow: 0 0 28px rgba(240,195,106,.4); }
+.intro { text-align: center; color: var(--muted); margin: 6px 0 28px; }
+#disques { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px; }
+.disque { width: 100%; background: none; border: 0; color: inherit; cursor: pointer; text-align: center; padding: 6px; font: inherit; }
+.pochette { display: block; aspect-ratio: 1; border-radius: 10px; padding: 14px; position: relative; overflow: hidden;
+  background: var(--c); box-shadow: 0 8px 22px rgba(0,0,0,.45); transition: transform .2s; }
+.pochette::before { content: ""; position: absolute; right: -30%; top: 32%; width: 85%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-radial-gradient(#111 0 2px, #1d1d1d 2px 4px); box-shadow: 0 0 0 3px #000; }
+.pochette::after { content: ""; position: absolute; right: 4%; top: 64%; width: 17%; aspect-ratio: 1; border-radius: 50%; background: var(--or); }
+.pochette b { position: relative; z-index: 1; display: block; text-align: left; font: 700 1rem/1.2 "Cinzel", Georgia, serif; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.disque:hover .pochette, .disque:focus-visible .pochette { transform: translateY(-6px) rotate(-1.5deg); }
+.disque:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; border-radius: 12px; }
+.disque small { display: block; margin-top: 8px; color: var(--muted); }
+#retour, .outils button, #formvideo button { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid rgba(240,195,106,.4); border-radius: 999px; padding: 10px 18px; font: inherit; cursor: pointer; min-height: 44px; }
+#retour:hover, .outils button:hover { border-color: var(--or); }
+#top { background: var(--rouge); font-weight: 700; }
+.platine { display: flex; align-items: center; gap: 18px; margin: 18px 0; }
+.vinyle { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+  background: repeating-radial-gradient(#111 0 2px, #222 2px 4px); box-shadow: 0 0 0 3px #000, 0 6px 16px rgba(0,0,0,.5); }
+.vinyle span { width: 34px; height: 34px; border-radius: 50%; background: var(--c, var(--rouge)); box-shadow: 0 0 0 4px var(--or) inset; }
+.vinyle.tourne { animation: tour 3s linear infinite; }
+@keyframes tour { to { transform: rotate(360deg); } }
+.titres h2 { margin: 0; font: 700 1.6rem/1.2 "Cinzel", Georgia, serif; color: var(--or); }
+.titres p { margin: 0; color: var(--muted); }
+.video { aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+.video iframe { width: 100%; height: 100%; border: 0; }
+.erreur { background: rgba(179,38,46,.25); border-radius: 10px; padding: 10px 14px; }
+.erreur a { color: var(--or); }
+#paroles { margin: 24px 0; text-align: center; font-size: 1.35rem; line-height: 1.6; }
+#paroles p { margin: 0; padding: 2px 8px; color: rgba(253,243,227,.45); transition: color .3s, transform .3s; }
+#paroles p.vide { height: 1rem; }
+#paroles p.on { color: var(--or); transform: scale(1.06); text-shadow: 0 0 18px rgba(240,195,106,.45); font-weight: 600; }
+#paroles .note { font-size: 1rem; color: var(--muted); font-style: italic; }
+.outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+details { flex-basis: 100%; color: var(--muted); }
+#formvideo { display: flex; gap: 8px; margin-top: 8px; }
+#urlvideo { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid rgba(240,195,106,.4); background: rgba(0,0,0,.3); color: var(--text); font: inherit; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } #neige { display: none; } }

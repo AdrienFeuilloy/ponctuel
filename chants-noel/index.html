@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chants de Noël</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="neige" aria-hidden="true"></canvas>
+<main id="accueil">
+  <h1>Chants de Noël</h1>
+  <p class="intro">Choisis un disque, la musique démarre et les paroles défilent.</p>
+  <ul id="disques"></ul>
+</main>
+<section id="scene" hidden>
+  <button id="retour" type="button">← Les disques</button>
+  <div class="platine">
+    <div class="vinyle" id="vinyle"><span id="etiquette"></span></div>
+    <div class="titres"><h2 id="titre"></h2><p id="sous"></p></div>
+  </div>
+  <div class="video"><div id="yt"></div></div>
+  <p id="erreur" class="erreur" hidden>Cette vidéo ne se lit pas ici. <a id="lien" target="_blank" rel="noopener">Ouvrir sur YouTube</a> ou colle un autre lien ci-dessous.</p>
+  <div id="paroles" aria-live="polite"></div>
+  <div class="outils">
+    <button id="caler" type="button">Caler les paroles</button>
+    <button id="top" type="button" hidden>Top ! ligne suivante</button>
+    <button id="copier" type="button" hidden>Copier le calage</button>
+    <button id="effacer" type="button" hidden>Effacer le calage</button>
+    <details><summary>Changer la vidéo</summary>
+      <form id="formvideo"><input id="urlvideo" placeholder="Lien YouTube" aria-label="Lien YouTube"><button>Valider</button></form>
+    </details>
+  </div>
+</section>
+<script src="chants.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
