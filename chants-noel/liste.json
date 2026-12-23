@@ -1,4 +1,32 @@
 {
+ "anges": {
+  "titre": "Les anges dans nos campagnes",
+  "coche": true,
+  "chanteur": "ORelsan",
+  "perso": false,
+  "m": 1798035275888
+ },
+ "boeuf": {
+  "titre": "Entre le bœuf et l'âne gris",
+  "coche": true,
+  "chanteur": "https://www.youtube.com/watch?v=tpm67-NmkNg",
+  "perso": false,
+  "m": 1798036180343
+ },
+ "bonhomme-hiver": {
+  "titre": "Au royaume du bonhomme hiver",
+  "coche": true,
+  "chanteur": "roch voisine",
+  "perso": false,
+  "m": 1798036972663
+ },
+ "divin-enfant": {
+  "titre": "Il est né le divin enfant",
+  "coche": true,
+  "chanteur": "natasha st-pier",
+  "perso": false,
+  "m": 1798035879788
+ },
  "douce-nuit": {
   "titre": "Douce nuit",
   "coche": true,
@@ -6,11 +34,53 @@
   "perso": false,
   "m": 1798035064949
  },
+ "minuit": {
+  "titre": "Minuit, chrétiens",
+  "coche": true,
+  "chanteur": "roch voisine",
+  "perso": false,
+  "m": 1798036067224
+ },
  "p-my07nxlb": {
   "titre": "libéré délivré",
   "coche": true,
   "chanteur": "Anaïs Delva",
   "perso": true,
   "m": 1798035083475
+ },
+ "petit-garcon": {
+  "titre": "Petit garçon",
+  "coche": true,
+  "chanteur": "https://www.youtube.com/watch?v=qoH75KA8tOI&list=RDqoH75KA8tOI&start_radio=1 (zaz)",
+  "perso": false,
+  "m": 1798036939446
+ },
+ "petit-papa": {
+  "titre": "Petit Papa Noël",
+  "coche": true,
+  "chanteur": "garou",
+  "perso": false,
+  "m": 1798036228487
+ },
+ "sapin": {
+  "titre": "Mon beau sapin",
+  "coche": true,
+  "chanteur": "garou",
+  "perso": false,
+  "m": 1798036022262
+ },
+ "tambour": {
+  "titre": "L'enfant au tambour",
+  "coche": true,
+  "chanteur": "kids united",
+  "perso": false,
+  "m": 1798036689067
+ },
+ "vive-le-vent": {
+  "titre": "Vive le vent",
+  "coche": true,
+  "chanteur": "henry des (tu vas être content ^^)",
+  "perso": false,
+  "m": 1798036462402
  }
 }
