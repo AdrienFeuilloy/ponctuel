@@ -127,17 +127,20 @@ $("lignes").onclick = ({ target }) => {
 };
 
 // ---- Tourne-disque ----
-let lecteur = null, pret = false;
+let lecteur = null, pret = false, attente = 0;
+const surveiller = () => { clearTimeout(attente); page.remove("coince"); attente = setTimeout(() => page.add("coince"), 8000); };
 window.onYouTubeIframeAPIReady = () => {
   lecteur = new YT.Player("yt", { playerVars: { playsinline: 1, rel: 0 }, events: {
-    onReady: () => { pret = true; if (courant) lecteur.loadVideoById(courant.video); },
+    onReady: () => { pret = true; if (courant) { lecteur.loadVideoById(courant.video); surveiller(); } },
     onStateChange: ({ data }) => {
-      if (data === 3) return;
+      if (data === 3 || data === -1 || data === 5) return; // pas encore parti : la surveillance continue
+      clearTimeout(attente); page.remove("coince");
       page.toggle("joue", data === 1);
       $("lecture").setAttribute("aria-label", data === 1 ? "Pause" : "Lecture");
       if (data === 0) $("bras").style.setProperty("--bras", "0deg");
     },
     onError: () => {
+      clearTimeout(attente); page.remove("coince");
       page.remove("joue"); $("bras").style.setProperty("--bras", "0deg");
       $("info").innerHTML = `Ce disque est rayé ici. <a href="https://www.youtube.com/watch?v=${courant.video}" target="_blank" rel="noopener">L'écouter sur YouTube</a>`;
     },
@@ -160,7 +163,7 @@ function poser(ch, bouton) {
   }
   $("titre").textContent = ch.titre; $("info").textContent = ""; $("lecture").disabled = false;
   chargerParoles(ch);
-  if (pret) lecteur.loadVideoById(ch.video);
+  if (pret) { lecteur.loadVideoById(ch.video); surveiller(); }
   if (teleVoulue) tele(true); else { dispatchEvent(new Event("resize")); scrollTo({ top: 0, behavior: "smooth" }); }
 }
 $("lecture").onclick = () => { if (pret) page.contains("joue") ? lecteur.pauseVideo() : lecteur.playVideo(); };

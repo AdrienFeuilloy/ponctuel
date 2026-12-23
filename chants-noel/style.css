@@ -16,8 +16,8 @@ h1 { position: relative; z-index: 1; margin: 0; padding: 62px 12px 0; text-align
 @keyframes clignote { 50% { opacity: .45; box-shadow: 0 0 3px 0 var(--c); } }
 
 main { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
-#scene { display: grid; gap: 20px; margin-top: -28px; position: relative; scroll-margin-top: 10px; }
-#platine { position: relative; width: 100%; max-width: 480px; margin: 0 auto; filter: drop-shadow(0 14px 14px rgba(70, 40, 90, .25)); }
+#scene { isolation: isolate; display: grid; gap: 20px; margin-top: -28px; position: relative; scroll-margin-top: 10px; }
+#platine { grid-area: 1 / 1; position: relative; width: 100%; max-width: 480px; margin: 0 auto; filter: drop-shadow(0 14px 14px rgba(70, 40, 90, .25)); }
 #platine > svg { display: block; width: 100%; }
 #disque, #tourne, #bras { transform-box: view-box; }
 #disque, #tourne { transform-origin: 158px 146px; }
@@ -29,9 +29,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
 .joue #tourne { animation-play-state: running; }
 @keyframes tour { to { transform: rotate(360deg); } }
 #bras { transform-origin: 336px 62px; transform: rotate(var(--bras, 0deg)); transition: transform .9s cubic-bezier(.4, 0, .3, 1); }
-#lecture { position: absolute; left: 84%; top: 84%; width: 15%; aspect-ratio: 1; min-width: 48px; transform: translate(-50%, -50%); border: 0; border-radius: 50%; padding: 0; background: var(--pin); color: #fff; box-shadow: 0 5px 0 #125530; cursor: pointer; }
-#lecture:active { transform: translate(-50%, calc(-50% + 4px)); box-shadow: 0 1px 0 #125530; }
-#lecture:disabled { background: #b9ab95; box-shadow: 0 5px 0 #9b8d78; cursor: default; }
+#lecture { position: absolute; left: 84%; top: 69%; width: 15%; aspect-ratio: 1; min-width: 48px; transform: translate(-50%, -50%); border: 0; border-radius: 50%; padding: 0; background: radial-gradient(circle at 35% 28%, #46b877, var(--pin) 62%); color: #fff; box-shadow: 0 0 0 3px #f0c465, 0 7px 0 1px #125530; cursor: pointer; }
+#lecture:active { transform: translate(-50%, calc(-50% + 4px)); box-shadow: 0 0 0 3px #f0c465, 0 2px 0 1px #125530; }
+#lecture:disabled { background: #b9ab95; box-shadow: 0 0 0 3px #f0c465, 0 7px 0 1px #7d6d58; cursor: default; }
 #lecture svg { width: 58%; display: block; margin: auto; fill: currentColor; }
 #lecture .pause, .joue #lecture .jouer { display: none; }
 .joue #lecture .pause { display: inline; }
@@ -51,6 +51,10 @@ h2 { margin: 0; font: 400 1.75rem/1.1 "Bagel Fat One", "Baloo 2", sans-serif; co
 #reglage span { flex-basis: 100%; text-align: center; }
 body:not(.tele) #lignes p { cursor: pointer; }
 #reglage button:hover { border-color: var(--rouge); }
+#barres { fill: #ffb52e; }
+.barre { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.14); }
+.joue .barre { animation: danse .9s ease-in-out infinite alternate; }
+@keyframes danse { 0% { transform: scaleY(.2); } 40% { transform: scaleY(.85); } 65% { transform: scaleY(.45); } 100% { transform: scaleY(1); } }
 #cadre { height: 0; overflow: hidden; }
 .charge #cadre { height: auto; width: min(100%, 340px); margin: 0 auto; border: 10px solid #a4552b; border-radius: 8px; background: #000; box-shadow: 0 8px 14px rgba(70, 40, 90, .25); }
 #cadre iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
@@ -103,14 +107,18 @@ body:not(.tele) #lignes p { cursor: pointer; }
 @keyframes vole { from { transform: translate(520px, 30px); } to { transform: translate(-640px, -40px); } }
 .fumee { animation: flotte 3s ease-in-out infinite alternate; }
 
+/* La vidéo joue cachée derrière la platine. Elle passe devant si elle ne démarre pas (pub, message de YouTube). */
+.charge:not(.video-seule) #cadre { grid-area: 1 / 1; align-self: center; justify-self: center; width: 64%; min-width: 0; margin: 0; z-index: -1; }
+.charge.coince:not(.video-seule) #cadre { z-index: 1; }
+
 /* Mode télé : tout l'écran, tailles liées à la hauteur, lisible du canapé */
 .tele { overflow: hidden; }
 .tele #bac, .tele #tele, .tele #reglage, .tele #info:empty { display: none; }
 .tele main { position: fixed; inset: 0; max-width: none; padding: 0; }
-.tele #scene { height: 100%; margin: 0; padding: 9vh 3vw 4vh; gap: 3vh 3vw; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
-.tele #platine { width: min(66vh, 40vw); max-width: none; margin: 0 auto; }
-.tele #cadre { width: min(38vh, 36vw); min-width: 200px; border-width: 1vh; align-self: start; }
-.tele #chant { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; padding: 0; }
+.tele #scene { height: 100%; margin: 0; padding: 9vh 3vw 4vh; gap: 3vh 3vw; grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
+.tele #platine { width: min(82vh, 43vw); max-width: none; margin: 0 auto; align-self: center; }
+.tele #cadre { border-width: 1vh; }
+.tele #chant { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; padding: 0; }
 .tele h2 { font-size: 6vh; }
 /* Pas de paroles à afficher : la vidéo, qui les montre, prend toute la place. */
 .tele.video-seule #scene { grid-template: minmax(0, 1fr) / minmax(0, 34vw) minmax(0, 1fr); }
