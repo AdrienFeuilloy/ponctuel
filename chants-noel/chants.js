@@ -142,6 +142,23 @@ const CHANTS = [
   { id: "bonhomme-hiver", titre: "Au royaume du bonhomme hiver", fond: "#3f86d8", fil: "#ffffff", motif: "flocon", video: "I2TwQ_rmafA", lrclib: 12817778 },
   { id: "tambour", titre: "L'enfant au tambour", fond: "#a8263a", fil: "#ffd23f", motif: "coeur", video: "QUTGneF83E8", lrclib: 3066505 },
   { id: "petit-garcon", titre: "Petit garçon", fond: "#d9612f", fil: "#fff4d6", motif: "cadeau", video: "j1jy4RZk2fY", lrclib: 31886778 },
-  { id: "boeuf", titre: "Entre le bœuf et l'âne gris", fond: "#8a5530", fil: "#ffe08a", motif: "etoile", video: "tpm67-NmkNg" }, // paroles écrites dans la vidéo
+  { id: "boeuf", titre: "Entre le bœuf et l'âne gris", fond: "#8a5530", fil: "#ffe08a", motif: "etoile", video: "tpm67-NmkNg", voir: true, paroles: `
+[00:08.00] Entre le bœuf et l'âne gris
+[00:14.60] Dort, dort, dort le petit fils
+[00:21.20] Mille anges divins, mille séraphins
+[00:27.80] Volent à l'entour de ce grand Dieu d'amour
+[00:34.40] Entre les deux bras de Marie
+[00:41.00] Dort, dort, dort le petit fils
+[00:47.60] Mille anges divins, mille séraphins
+[00:54.20] Volent à l'entour de ce grand Dieu d'amour
+[01:00.80] Entre les roses et les lys
+[01:07.40] Dort, dort, dort le petit fils
+[01:14.00] Mille anges divins, mille séraphins
+[01:20.60] Volent à l'entour de ce grand Dieu d'amour
+[01:27.20] Entre les pastoureaux jolis
+[01:33.80] Dort, dort, dort le petit fils
+[01:40.40] Mille anges divins, mille séraphins
+[01:47.00] Volent à l'entour de ce grand Dieu d'amour
+[01:53.60]` }, // temps répartis régulièrement, à caler à la main ; `voir` : vidéo visible hors mode télé, ses paroles y sont écrites
   { id: "liberee", titre: "Libérée, délivrée", fond: "#2a62c0", fil: "#d9f6ff", motif: "flocon", video: "vzgInDxzyGU", lrclib: 37936786 },
 ];

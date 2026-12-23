@@ -93,7 +93,7 @@ async function chargerParoles(ch) {
     lignes = lireLRC(texte).map((l) => ({ ...l, base: l.t }));
   } catch { if (ch === courant) $("info").textContent = "Paroles introuvables sans connexion. La musique, elle, peut tourner."; }
   for (const l of lignes) { const p = document.createElement("p"); p.textContent = l.mots || "♪"; $("lignes").append(p); }
-  page.toggle("video-seule", !lignes.length);
+  page.toggle("video-seule", !lignes.length); page.toggle("video-visible", !!ch.voir);
   $("paroles").hidden = $("reglage").hidden = !lignes.length;
   if (lignes.length) appliquer();
 }
@@ -173,6 +173,7 @@ let teleVoulue = false;
 function tele(oui) { page.toggle("tele", oui); dispatchEvent(new Event("resize")); }
 $("tele").onclick = async () => {
   teleVoulue = true; tele(true);
+  if (page.contains("joue")) $("info").textContent = ""; // message de calage
   try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch { /* refusé ou absent : la page remplit quand même la fenêtre */ }
 };
 $("disques").onclick = () => {

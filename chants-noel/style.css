@@ -108,8 +108,8 @@ body:not(.tele) #lignes p { cursor: pointer; }
 .fumee { animation: flotte 3s ease-in-out infinite alternate; }
 
 /* La vidéo joue cachée derrière la platine. Elle passe devant si elle ne démarre pas (pub, message de YouTube). */
-.charge:not(.video-seule) #cadre { grid-area: 1 / 1; align-self: center; justify-self: center; width: 64%; min-width: 0; margin: 0; z-index: -1; }
-.charge.coince:not(.video-seule) #cadre { z-index: 1; }
+.charge:not(.video-seule, .video-visible:not(.tele)) #cadre { grid-area: 1 / 1; align-self: center; justify-self: center; width: 64%; min-width: 0; margin: 0; z-index: -1; }
+.charge.coince:not(.video-seule, .video-visible:not(.tele)) #cadre { z-index: 1; }
 
 /* Mode télé : tout l'écran, tailles liées à la hauteur, lisible du canapé */
 .tele { overflow: hidden; }
