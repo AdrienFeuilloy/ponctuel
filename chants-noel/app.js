@@ -1,110 +1,125 @@
 const $ = (id) => document.getElementById(id);
-const STOCK = "chantsNoel.";
-const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(STOCK + k)) ?? d; } catch { return d; } };
-const ecrire = (k, v) => localStorage.setItem(STOCK + k, JSON.stringify(v));
+const page = document.body.classList;
+const cle = (ch) => "chantsNoel.decalage." + ch.id;
 
-// ---- Neige ----
-(() => {
-  const c = $("neige"), g = c.getContext("2d");
-  let fl = [];
-  const taille = () => { c.width = innerWidth; c.height = innerHeight; };
-  taille(); addEventListener("resize", taille);
-  fl = Array.from({ length: 70 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.5, v: .3 + Math.random() * .8, d: Math.random() * 6 }));
-  (function bouge() {
-    g.clearRect(0, 0, c.width, c.height); g.fillStyle = "rgba(255,255,255,.75)";
-    for (const f of fl) {
-      f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .4;
-      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
-      g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill();
-    }
-    requestAnimationFrame(bouge);
-  })();
-})();
-
-// ---- Accueil ----
+// ---- Pochettes en tricot : chaque # est une maille ----
+const MOTIFS = {
+  etoile: ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".###.###.", ".#.....#."],
+  cloche: ["....#....", "...###...", "..#####..", "..#####..", "..#####..", ".#######.", ".#######.", "#########", "....#...."],
+  flocon: ["....#....", ".#..#..#.", "..#.#.#..", "...###...", "#########", "...###...", "..#.#.#..", ".#..#..#.", "....#...."],
+  sapin: ["....#....", "...###...", "..#####..", "...###...", "..#####..", ".#######.", "..#####..", "#########", "....#...."],
+  cadeau: ["..##.##..", "...###...", "#########", "#...#...#", "#########", "#...#...#", "#...#...#", "#...#...#", "#########"],
+  coeur: [".........", ".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."],
+};
+function tricot(ch) {
+  let m = "";
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+    const plein = MOTIFS[ch.motif][y - 1]?.[x - 1] === "#" || (y === 11 && x % 2);
+    m += `<path d="M${x * 8 + .8} ${y * 8}l3.2 3.4 3.2-3.4v4.6l-3.2 3.4-3.2-3.4z" fill="${plein ? ch.fil : "#000"}"${plein ? "" : ' opacity=".09"'}/>`;
+  }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${m}</svg>`)}")`;
+}
 for (const ch of CHANTS) {
   const li = document.createElement("li");
-  li.innerHTML = '<button class="disque" type="button"><span class="pochette"><b></b></span><small></small></button>';
-  li.querySelector("b").textContent = ch.titre;
-  li.querySelector("small").textContent = ch.sous;
-  li.querySelector(".pochette").style.setProperty("--c", ch.couleur);
-  li.firstChild.onclick = () => ouvrir(ch);
-  $("disques").append(li);
+  li.innerHTML = '<button class="pochette" type="button" aria-pressed="false"><span class="vinyle"></span><span class="tricot"></span><span class="nom"></span></button>';
+  const b = li.firstChild;
+  b.style.setProperty("--fond", ch.fond);
+  b.style.setProperty("--tricot", tricot(ch));
+  b.querySelector(".nom").textContent = ch.titre;
+  b.onclick = () => poser(ch, b);
+  $("bac").append(li);
 }
 
-// ---- Lecteur YouTube ----
-let yt = null, ytPret = null, courant = null, lignes = [], idx = -1, minuteur = null, calage = false, marques = [];
-const chargeYT = () => ytPret ??= new Promise((ok) => {
-  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s);
-  window.onYouTubeIframeAPIReady = ok;
-});
-const idDeLien = (u) => (u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
-const videoDe = (ch) => lire("video." + ch.id, ch.video);
-const parolesDe = (ch) => ch.paroles ? ch.paroles.map((texte, i) => ({ texte, t: (lire("calage." + ch.id, null) || [])[i] })) : null;
-
-async function ouvrir(ch) {
-  courant = ch; idx = -1; calage = false; maj();
-  $("accueil").hidden = true; $("scene").hidden = false; $("erreur").hidden = true;
-  $("titre").textContent = ch.titre; $("sous").textContent = ch.sous;
-  $("vinyle").style.setProperty("--c", ch.couleur);
-  lignes = parolesDe(ch);
-  const zone = $("paroles"); zone.textContent = "";
-  if (lignes) {
-    lignes.forEach((l, i) => { const p = document.createElement("p"); p.textContent = l.texte; if (!l.texte) p.className = "vide"; p.id = "l" + i; zone.append(p); });
-  } else {
-    zone.innerHTML = '<p class="note">Les paroles sont dans la vidéo.</p>';
+// ---- Guirlande et neige ----
+{
+  const couleurs = ["#ffd23f", "#ff4d5e", "#4be08a", "#5cc8ff", "#ff8ad4"], arches = 4, n = 5;
+  let d = "M0 4", h = "";
+  for (let a = 0; a < arches; a++) d += `Q${(a + .5) * 25} 52 ${(a + 1) * 25} 4`;
+  for (let i = 0; i < arches * n; i++) {
+    const u = (i % n + .5) / n, y = 4 + 96 * u * (1 - u);
+    h += `<i style="left:${(Math.floor(i / n) + u) * 100 / arches}%;top:${y}px;--c:${couleurs[i % 5]};--d:${-(i % 3) * .8}s"></i>`;
   }
-  $("caler").hidden = !lignes;
-  window.scrollTo(0, 0);
-  await chargeYT();
-  const id = videoDe(ch);
-  if (yt) { yt.loadVideoById(id); return; }
-  yt = new YT.Player("yt", { videoId: id, width: "100%", height: "100%", playerVars: { autoplay: 1, playsinline: 1, rel: 0 }, events: {
-    onReady: (e) => e.target.playVideo(),
-    onStateChange: (e) => { $("vinyle").classList.toggle("tourne", e.data === 1); e.data === 1 ? boucle() : clearInterval(minuteur); },
-    onError: () => { $("erreur").hidden = false; $("lien").href = "https://www.youtube.com/watch?v=" + videoDe(courant); },
-  } });
+  $("guirlande").innerHTML = `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1c4d3a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` + h;
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const c = $("neige"), g = c.getContext("2d");
+  const taille = () => { c.width = c.clientWidth; c.height = c.clientHeight; };
+  taille(); addEventListener("resize", taille);
+  const flocons = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3, d: Math.random() * 6 }));
+  (function tombe() {
+    g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#fff";
+    for (const f of flocons) {
+      f.y = (f.y + f.r * .0009) % 1; f.d += .012;
+      g.beginPath(); g.arc(f.x * c.width + Math.sin(f.d) * 14, f.y * c.height, f.r, 0, 7); g.fill();
+    }
+    requestAnimationFrame(tombe);
+  })();
 }
 
-function boucle() { clearInterval(minuteur); minuteur = setInterval(suivre, 200); }
+// ---- Paroles ----
+const lireLRC = (texte) => [...texte.matchAll(/^\[(\d+):([\d.]+)\] ?(.*)$/gm)].map(([, m, s, mots]) => ({ t: m * 60 + +s, mots: mots.trim() }));
+// Dernière ligne commencée à l'instant t, -1 avant la première.
+const ligneA = (lignes, t) => lignes.findLastIndex((l) => l.t <= t);
+
+let courant = null, lignes = [], active = null, decalage = 0;
+async function chargerParoles(ch) {
+  lignes = []; active = null; $("lignes").textContent = "";
+  try {
+    const texte = ch.paroles ?? (await (await fetch("https://lrclib.net/api/get/" + ch.lrclib)).json()).syncedLyrics;
+    if (ch !== courant) return;
+    lignes = lireLRC(texte);
+  } catch { if (ch === courant) $("info").textContent = "Paroles introuvables sans connexion. La musique, elle, peut tourner."; }
+  for (const l of lignes) { const p = document.createElement("p"); p.textContent = l.mots || "♪"; $("lignes").append(p); }
+  $("paroles").hidden = $("reglage").hidden = !lignes.length;
+  if (lignes.length) suivre();
+}
 function suivre() {
-  if (!lignes || calage || !yt?.getCurrentTime) return;
-  const t = yt.getCurrentTime();
-  let n = -1;
-  lignes.forEach((l, i) => { if (l.t != null && l.t <= t) n = i; });
-  allume(n);
+  const t = lecteur?.getCurrentTime?.() || 0, duree = lecteur?.getDuration?.() || 0;
+  // Le bras avance du bord vers le centre au fil du chant.
+  if (page.contains("joue")) $("bras").style.setProperty("--bras", 29 + 18 * (duree ? t / duree : 0) + "deg");
+  const i = ligneA(lignes, t - decalage + .25);
+  if (i === active || !lignes.length) return;
+  active = i;
+  const ps = $("lignes").children;
+  for (let k = 0; k < ps.length; k++) ps[k].classList.toggle("on", k === i);
+  const p = ps[Math.max(i, 0)];
+  $("lignes").style.transform = `translateY(${$("paroles").clientHeight * .42 - p.offsetTop - p.offsetHeight / 2}px)`;
 }
-function allume(n) {
-  if (n === idx) return;
-  idx = n;
-  document.querySelectorAll("#paroles p.on").forEach((p) => p.classList.remove("on"));
-  const p = $("l" + n);
-  if (p) { p.classList.add("on"); p.scrollIntoView({ block: "center", behavior: "smooth" }); }
-}
+addEventListener("resize", () => { active = null; suivre(); });
+for (const b of document.querySelectorAll("#reglage button")) b.onclick = () => {
+  decalage += +b.dataset.d; localStorage.setItem(cle(courant), decalage); suivre();
+};
 
-// ---- Calage : un tap par début de ligne, enregistré sur cet appareil ----
-function maj() {
-  $("top").hidden = $("copier").hidden = $("effacer").hidden = !calage && !(courant && lire("calage." + courant.id, null));
-  $("top").hidden = !calage;
-  $("caler").textContent = calage ? "Terminer le calage" : "Caler les paroles";
+// ---- Tourne-disque ----
+let lecteur = null, pret = false;
+window.onYouTubeIframeAPIReady = () => {
+  lecteur = new YT.Player("yt", { playerVars: { playsinline: 1, rel: 0 }, events: {
+    onReady: () => { pret = true; if (courant) lecteur.loadVideoById(courant.video); },
+    onStateChange: ({ data }) => {
+      if (data === 3) return;
+      page.toggle("joue", data === 1);
+      $("lecture").setAttribute("aria-label", data === 1 ? "Pause" : "Lecture");
+      if (data === 0) $("bras").style.setProperty("--bras", "0deg");
+    },
+    onError: () => {
+      page.remove("joue"); $("bras").style.setProperty("--bras", "0deg");
+      $("info").innerHTML = `Ce disque est rayé ici. <a href="https://www.youtube.com/watch?v=${courant.video}" target="_blank" rel="noopener">L'écouter sur YouTube</a>`;
+    },
+  } });
+};
+document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api" }));
+setInterval(suivre, 150);
+
+function poser(ch, bouton) {
+  courant = ch; decalage = +localStorage.getItem(cle(ch)) || 0;
+  for (const b of document.querySelectorAll(".pochette")) b.setAttribute("aria-pressed", b === bouton);
+  page.remove("joue", "pose"); void $("platine").offsetWidth; page.add("charge", "pose");
+  $("bras").style.setProperty("--bras", "0deg");
+  $("rond").setAttribute("fill", ch.fond);
+  $("macaron").innerHTML = MOTIFS[ch.motif].flatMap((r, y) => [...r].map((c, x) => c === "#" ? `<rect x="${136 + x * 5}" y="${124 + y * 5}" width="5.2" height="5.2" fill="${ch.fil}"/>` : "")).join("");
+  $("titre").textContent = ch.titre; $("info").textContent = ""; $("lecture").disabled = false;
+  chargerParoles(ch);
+  if (pret) lecteur.loadVideoById(ch.video);
+  $("scene").scrollIntoView({ behavior: "smooth" });
 }
-$("caler").onclick = () => {
-  calage = !calage;
-  if (calage) { marques = []; allume(-1); yt?.seekTo(0); yt?.playVideo(); }
-  else if (marques.length) { ecrire("calage." + courant.id, marques); lignes = parolesDe(courant); }
-  maj();
-};
-$("top").onclick = () => {
-  const i = marques.length; if (i >= lignes.length) return;
-  while (lignes[i] && !lignes[i].texte) { marques.push(null); return $("top").onclick(); }
-  marques.push(Math.round(yt.getCurrentTime() * 10) / 10); allume(i);
-};
-$("copier").onclick = () => navigator.clipboard?.writeText(JSON.stringify({ [courant.id]: lire("calage." + courant.id, []) }));
-$("effacer").onclick = () => { localStorage.removeItem(STOCK + "calage." + courant.id); lignes = parolesDe(courant); allume(-1); maj(); };
-$("formvideo").onsubmit = (e) => {
-  e.preventDefault();
-  const id = idDeLien($("urlvideo").value);
-  if (!id) return;
-  ecrire("video." + courant.id, id); $("erreur").hidden = true; yt.loadVideoById(id);
-};
-$("retour").onclick = () => { yt?.pauseVideo(); clearInterval(minuteur); $("scene").hidden = true; $("accueil").hidden = false; };
+$("lecture").onclick = () => { if (pret) page.contains("joue") ? lecteur.pauseVideo() : lecteur.playVideo(); };

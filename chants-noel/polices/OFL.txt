@@ -1,4 +1,5 @@
-Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+Bagel Fat One : Copyright The Bagel Fat One Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
+Baloo 2 : Copyright The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

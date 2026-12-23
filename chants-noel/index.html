@@ -3,36 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3f7fc4">
 <title>Chants de Noël</title>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="polices/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<canvas id="neige" aria-hidden="true"></canvas>
-<main id="accueil">
+<header>
+  <canvas id="neige" aria-hidden="true"></canvas>
+  <div id="guirlande" aria-hidden="true"></div>
   <h1>Chants de Noël</h1>
-  <p class="intro">Choisis un disque, la musique démarre et les paroles défilent.</p>
-  <ul id="disques"></ul>
+  <svg class="village" viewBox="0 0 800 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <g id="pin"><path d="M0-92 24-54H13L36-24H20L46 8H-46L-20-24H-36L-13-54H-24Z" fill="#1c6b46"/><path d="M0-92 24-54H13Q0-64-13-54H-24ZM13-54 36-24H20Q0-36-20-24H-36L-13-54Q0-44 13-54Z" fill="#fff" opacity=".85"/><path d="M-6 8H6V20H-6Z" fill="#6b3d22"/></g>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffd873" stop-opacity=".9"/><stop offset="1" stop-color="#ffd873" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M0 120Q130 40 280 110T560 90T800 110V230H0Z" fill="#cfe2f5"/>
+    <use href="#pin" transform="translate(130 128) scale(.6)"/><use href="#pin" transform="translate(655 122) scale(.65)"/><use href="#pin" transform="translate(700 128) scale(.5)"/>
+    <path d="M0 165Q200 100 420 150T800 140V230H0Z" fill="#fff"/>
+    <ellipse cx="290" cy="150" rx="120" ry="60" fill="url(#halo)"/>
+    <g>
+      <path d="M232 104H348V168H232Z" fill="#a4552b"/><path d="M232 118H348M232 134H348M232 150H348" stroke="#8a4320" stroke-width="2"/>
+      <path d="M318 44H336V82H318Z" fill="#b8433a"/><path d="M314 38H340V48H314Z" fill="#fff"/>
+      <path d="M216 112 290 48 364 112 354 118 290 66 226 118Z" fill="#fff"/><path d="M290 66 348 113V106H232V113Z" fill="#a4552b"/>
+      <g fill="#ffdf7e"><path d="M244 122H268V146H244ZM312 122H336V146H312Z"/><circle cx="290" cy="92" r="9"/></g>
+      <path d="M256 122V146M244 134H268M324 122V146M312 134H336" stroke="#8a4320" stroke-width="3"/>
+      <path d="M279 132Q290 122 301 132V168H279Z" fill="#c8283c"/><circle cx="290" cy="143" r="5" fill="none" stroke="#1f7a45" stroke-width="3"/>
+    </g>
+    <g><circle cx="500" cy="150" r="22" fill="#f4f9ff"/><circle cx="500" cy="118" r="15" fill="#f4f9ff"/><path d="M486 128H514V134H486ZM507 130 513 150H506L502 132Z" fill="#c8283c"/><path d="M500 118 484 122 500 123Z" fill="#f08a24"/><circle cx="495" cy="113" r="2"/><circle cx="504" cy="113" r="2"/><path d="M486 105H514V101H508V86H492V101H486Z" fill="#2a2a3a"/><path d="M492 97H508V101H492Z" fill="#c8283c"/></g>
+    <use href="#pin" transform="translate(425 152)"/><use href="#pin" transform="translate(190 160) scale(.9)"/><use href="#pin" transform="translate(585 156) scale(1.05)"/><use href="#pin" transform="translate(60 160) scale(1.1)"/><use href="#pin" transform="translate(755 156)"/>
+    <path d="M0 190Q230 150 430 178T800 170V230H0Z" fill="#fff"/>
+  </svg>
+</header>
+<main>
+  <section id="scene" aria-label="Tourne-disque">
+    <div id="platine">
+      <svg viewBox="0 0 400 312" aria-hidden="true">
+        <rect x="24" y="296" width="44" height="14" rx="6" fill="#5a2415"/><rect x="332" y="296" width="44" height="14" rx="6" fill="#5a2415"/>
+        <rect x="2" y="10" width="396" height="292" rx="30" fill="#96172a"/>
+        <rect x="2" y="2" width="396" height="288" rx="30" fill="#d12f3f"/>
+        <rect x="14" y="14" width="372" height="264" rx="21" fill="#fff1d8"/>
+        <circle cx="158" cy="146" r="124" fill="#e9cf9f"/><circle cx="158" cy="146" r="119" fill="#3a3a44"/>
+        <g id="disque"><g id="tourne">
+          <circle cx="158" cy="146" r="113" fill="#17161c"/>
+          <g fill="none" stroke="#35333e" stroke-width="1.5"><circle cx="158" cy="146" r="104"/><circle cx="158" cy="146" r="95"/><circle cx="158" cy="146" r="86"/><circle cx="158" cy="146" r="77"/><circle cx="158" cy="146" r="68"/><circle cx="158" cy="146" r="59"/></g>
+          <path d="M158 146 80 64A113 113 0 0 1 118 40ZM158 146 236 228A113 113 0 0 1 198 252Z" fill="#fff" opacity=".13"/>
+          <circle id="rond" cx="158" cy="146" r="46"/><g id="macaron"></g>
+        </g></g>
+        <circle cx="158" cy="146" r="5" fill="#e9e4da" stroke="#77707a"/>
+        <circle cx="336" cy="62" r="29" fill="#e9cf9f"/><circle cx="336" cy="62" r="21" fill="#8d8791"/>
+        <g id="bras"><path d="M336 30V178" stroke="#c9c4cc" stroke-width="9" stroke-linecap="round"/><path d="M334 30V178" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><rect x="324" y="16" width="24" height="24" rx="6" fill="#55505c"/><path d="M325 172H347L343 206H329Z" fill="#d12f3f"/></g>
+        <circle cx="336" cy="62" r="9" fill="#f7f4ee"/>
+      </svg>
+      <button id="lecture" type="button" aria-label="Lecture" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jouer" d="M8 5v14l11-7z"/><path class="pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    </div>
+    <div id="chant">
+      <h2 id="titre">Choisis un disque</h2>
+      <p id="info">Pose-le sur la platine, et tout le monde chante.</p>
+      <div id="paroles" hidden><div id="lignes"></div></div>
+      <div id="reglage" hidden>
+        <span>Décalage des paroles</span>
+        <button type="button" data-d="-0.5">Plus tôt</button><button type="button" data-d="0.5">Plus tard</button>
+      </div>
+    </div>
+    <div id="cadre"><div id="yt"></div></div>
+  </section>
+  <ul id="bac" aria-label="Les disques"></ul>
 </main>
-<section id="scene" hidden>
-  <button id="retour" type="button">← Les disques</button>
-  <div class="platine">
-    <div class="vinyle" id="vinyle"><span id="etiquette"></span></div>
-    <div class="titres"><h2 id="titre"></h2><p id="sous"></p></div>
-  </div>
-  <div class="video"><div id="yt"></div></div>
-  <p id="erreur" class="erreur" hidden>Cette vidéo ne se lit pas ici. <a id="lien" target="_blank" rel="noopener">Ouvrir sur YouTube</a> ou colle un autre lien ci-dessous.</p>
-  <div id="paroles" aria-live="polite"></div>
-  <div class="outils">
-    <button id="caler" type="button">Caler les paroles</button>
-    <button id="top" type="button" hidden>Top ! ligne suivante</button>
-    <button id="copier" type="button" hidden>Copier le calage</button>
-    <button id="effacer" type="button" hidden>Effacer le calage</button>
-    <details><summary>Changer la vidéo</summary>
-      <form id="formvideo"><input id="urlvideo" placeholder="Lien YouTube" aria-label="Lien YouTube"><button>Valider</button></form>
-    </details>
-  </div>
-</section>
-<script src="chants.js"></script>
-<script src="app.js"></script>
+<script src="chants.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
