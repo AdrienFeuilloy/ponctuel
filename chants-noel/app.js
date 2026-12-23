@@ -41,15 +41,16 @@ for (const ch of CHANTS) {
   }
   $("guirlande").innerHTML = `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1c4d3a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` + h;
 }
+let neige = { c: "#fff", v: 1, vent: 0 };
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const c = $("neige"), g = c.getContext("2d");
   const taille = () => { c.width = c.clientWidth; c.height = c.clientHeight; };
   taille(); addEventListener("resize", taille);
   const flocons = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3, d: Math.random() * 6 }));
   (function tombe() {
-    g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#fff";
+    g.clearRect(0, 0, c.width, c.height); g.fillStyle = neige.c;
     for (const f of flocons) {
-      f.y = (f.y + f.r * .0009) % 1; f.d += .012;
+      f.y = (f.y + f.r * .0009 * neige.v) % 1; f.x = (f.x + f.r * .0009 * neige.vent) % 1; f.d += .012;
       g.beginPath(); g.arc(f.x * c.width + Math.sin(f.d) * 14, f.y * c.height, f.r, 0, 7); g.fill();
     }
     requestAnimationFrame(tombe);
@@ -117,10 +118,15 @@ function poser(ch, bouton) {
   $("bras").style.setProperty("--bras", "0deg");
   $("rond").setAttribute("fill", ch.fond);
   $("macaron").innerHTML = MOTIFS[ch.motif].flatMap((r, y) => [...r].map((c, x) => c === "#" ? `<rect x="${136 + x * 5}" y="${124 + y * 5}" width="5.2" height="5.2" fill="${ch.fil}"/>` : "")).join("");
+  const d = DECORS[ch.id];
+  if (d) {
+    neige = d.neige; document.querySelector(".village").innerHTML = d.svg();
+    [...d.ciel, d.sol].forEach((c, i) => document.body.style.setProperty(i < 4 ? "--c" + (i + 1) : "--sol", c));
+  }
   $("titre").textContent = ch.titre; $("info").textContent = ""; $("lecture").disabled = false;
   chargerParoles(ch);
   if (pret) lecteur.loadVideoById(ch.video);
-  if (teleVoulue) tele(true); else $("scene").scrollIntoView({ behavior: "smooth" });
+  if (teleVoulue) tele(true); else { dispatchEvent(new Event("resize")); scrollTo({ top: 0, behavior: "smooth" }); }
 }
 $("lecture").onclick = () => { if (pret) page.contains("joue") ? lecteur.pauseVideo() : lecteur.playVideo(); };
 

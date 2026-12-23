@@ -76,19 +76,42 @@ h2 { margin: 0; font: 400 1.75rem/1.1 "Bagel Fat One", "Baloo 2", sans-serif; co
   .nom { font-size: 1.35rem; }
   .tricot { background-size: 92px; }
 }
+/* Un disque posé : son décor remplit toute la page, derrière la platine */
+.charge { background: var(--sol); }
+.charge header { position: fixed; inset: 0; background: linear-gradient(var(--c1), var(--c2) 35%, var(--c3) 68%, var(--c4)); }
+.charge h1 { display: none; }
+.charge .village { position: absolute; bottom: 0; height: max(24vh, 25vw); }
+.charge #scene { margin-top: 0; padding-top: 58px; }
+/* Paroles façon karaoké : blanc cerné de sombre, lisible sur tous les décors */
+.charge #chant { --o: #24103c; }
+.charge :is(h2, #info, #info a, #reglage span, #lignes p) { color: #fff; text-shadow: .06em 0 var(--o), -.06em 0 var(--o), 0 .06em var(--o), 0 -.06em var(--o), .045em .045em var(--o), -.045em .045em var(--o), .045em -.045em var(--o), -.045em -.045em var(--o), 0 .08em .3em var(--o); }
+.charge #lignes p { opacity: .85; transition: opacity .25s; }
+.charge #lignes p.on { opacity: 1; color: #ffe45c; }
+.pose .village, .pose #neige { animation: decor .9s ease-out; }
+@keyframes decor { from { opacity: 0; transform: translateY(24px); } }
+.brille { animation: brille 2.6s ease-in-out infinite; }
+@keyframes brille { 50% { opacity: .45; } }
+.flotte { animation: flotte 4s ease-in-out infinite alternate; }
+@keyframes flotte { to { transform: translateY(-12px); } }
+.glisse { animation: glisse 3s ease-in-out infinite alternate; }
+@keyframes glisse { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+.souffle path { stroke-dasharray: 340 80; animation: souffle 3s ease-in-out infinite; }
+@keyframes souffle { from { stroke-dashoffset: 420; } to { stroke-dashoffset: -420; } }
+.vole { animation: vole 14s linear infinite; }
+@keyframes vole { from { transform: translate(520px, 30px); } to { transform: translate(-640px, -40px); } }
+.fumee { animation: flotte 3s ease-in-out infinite alternate; }
+
 /* Mode télé : tout l'écran, tailles liées à la hauteur, lisible du canapé */
 .tele { overflow: hidden; }
-.tele header { position: fixed; inset: 0; }
-.tele .village { position: absolute; bottom: 0; }
-.tele h1, .tele #bac, .tele #tele, .tele #reglage, .tele #info:empty { display: none; }
+.tele #bac, .tele #tele, .tele #reglage, .tele #info:empty { display: none; }
 .tele main { position: fixed; inset: 0; max-width: none; padding: 0; }
 .tele #scene { height: 100%; margin: 0; padding: 9vh 3vw 4vh; gap: 3vh 3vw; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
 .tele #platine { width: min(66vh, 40vw); max-width: none; margin: 0 auto; }
 .tele #cadre { width: min(38vh, 36vw); min-width: 200px; border-width: 1vh; align-self: start; }
-.tele #chant { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; padding: 3vh 2vw; border-radius: 4vh; background: #fffdf8; box-shadow: 0 1vh 3vh rgba(70, 40, 90, .3); position: relative; }
+.tele #chant { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; padding: 0; }
 .tele h2 { font-size: 6vh; }
-.tele #disques { display: block; position: absolute; top: 2.4vh; right: 2vh; margin: 0; padding: 0 16px; min-height: 44px; font-size: 1rem; }
-.tele #paroles { flex: 1; height: auto; min-height: 0; }
+.tele #disques { display: block; position: fixed; z-index: 2; right: 2vw; bottom: 3vh; margin: 0; padding: 0 16px; min-height: 44px; font-size: 1rem; }
+.tele #paroles { flex: 1; height: auto; min-height: 0; margin-bottom: 13vh; }
 .tele #lignes p { font-size: min(6.4vh, 3.6vw); padding: 1.1vh .5vw; }
 .tele #lignes p.on { font-size: min(10.5vh, 5.6vw); line-height: 1.1; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } #neige { display: none; } }
