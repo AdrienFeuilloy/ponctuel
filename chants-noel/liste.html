@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>On chante quoi ?</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Bagel Fat One";font-display:swap;src:url("polices/bagel.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url("polices/baloo.woff2") format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14233f);--ink:light-dark(#3a1d3f,#f6eefb);--doux:light-dark(#6d5a76,#bfb3cf);--carte:light-dark(#f3f8ff,#1e3157);--trait:light-dark(#8f9fbd,#7086b3);--rouge:light-dark(#c8283c,#ff8a93);--pin:#1f7a45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(#3f7fc4,#8fb4e0 60%,#ffb59a);color:#fff;text-align:center;padding:36px 16px 60px;position:relative}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:36px;fill:var(--bg)}
+h1{margin:0;font:400 clamp(34px,9vw,52px)/1.05 "Bagel Fat One",sans-serif;text-shadow:0 3px 0 #c8283c}
+header p{margin:10px auto 0;max-width:46ch;color:#10264a;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:12px 16px 110px}
+h2{margin:32px 0 10px;font:400 26px/1.1 "Bagel Fat One",sans-serif;color:var(--rouge)}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+label.champ{display:grid;gap:4px;font-weight:700}
+input:is([type=text],[type=password]){width:100%;min-height:44px;padding:6px 12px;border:2px solid var(--trait);border-radius:12px;background:var(--bg);color:var(--ink);font:500 16px "Baloo 2",system-ui,sans-serif}
+::placeholder{color:var(--doux);opacity:1}
+button{min-height:44px;padding:6px 20px;border:0;border-radius:22px;background:var(--pin);color:#fff;font:700 17px "Baloo 2",system-ui,sans-serif;cursor:pointer}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:1fr minmax(0,250px) auto;gap:6px 12px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--carte)}
+li label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:var(--pin);cursor:pointer}
+li small{display:block;font-weight:500;font-size:14px;color:var(--doux)}
+details{margin-top:36px;padding:12px;border-radius:14px;background:var(--carte)}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.cle{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}a{color:var(--rouge);font-weight:700}
+li button{padding:0 14px;background:none;color:var(--rouge)}
+:focus-visible{outline:3px solid #ffb52e;outline-offset:2px}
+footer{position:fixed;inset:auto 0 0;background:#c8283c;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;text-align:center}
+footer b{font:400 20px "Bagel Fat One",sans-serif}
+footer button{background:#fff;color:#a31c2e}
+@media(max-width:640px){form,.cle{grid-template-columns:1fr}li{grid-template-columns:1fr auto}li input[type=text]{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+<h1>On chante quoi ?</h1>
+<p>Coche les chants que tu veux pour Noël. Écris un chanteur si tu tiens à sa version, sinon laisse vide. La liste est commune : tout le monde voit les choix de tout le monde.</p>
+<svg viewBox="0 0 800 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q200-10 420 18T800 10V36H0Z"/></svg>
+</header>
+<main>
+<h2>Ajouter un chant</h2>
+<form id="ajout">
+<label class="champ" for="titre">Titre<input type="text" id="titre" required maxlength="120" autocomplete="off"></label>
+<label class="champ" for="chanteur">Chanteur<input type="text" id="chanteur" maxlength="120" placeholder="Peu importe" autocomplete="off"></label>
+<button>Ajouter</button>
+</form>
+<div id="listes"></div>
+<details>
+<summary>Enregistrer la liste sur GitHub (organisateur)</summary>
+<p>Une clé GitHub limitée au dépôt ponctuel, avec la permission « Contents » en lecture et écriture. Elle reste sur cet appareil.</p>
+<div class="cle"><label class="champ" for="cle">Clé GitHub<input type="password" id="cle" autocomplete="off" spellcheck="false"></label><button type="button" id="enregistrer">Enregistrer sur GitHub</button></div>
+<p id="gh-etat" role="status"></p>
+<button type="button" id="oublier" hidden>Effacer la clé de cet appareil</button>
+</details>
+<p><a href="index.html">Aller au tourne-disque</a></p>
+</main>
+<footer><b id="compte"></b><span id="etat" role="status">Chargement de tes choix…</span><button id="copier" type="button">Envoyer la liste</button></footer>
+<script src="mqtt.min.js"></script>
+<script src="relais.js"></script>
+<script>
+{
+// [id, titre, chanteur connu, déjà sur le tourne-disque]
+const GROUPES=[
+["Les traditionnels",[["douce-nuit","Douce nuit","",1],["divin-enfant","Il est né le divin enfant","",1],["anges","Les anges dans nos campagnes","",1],["sapin","Mon beau sapin","",1],["minuit","Minuit, chrétiens","",1],["boeuf","Entre le bœuf et l'âne gris"],["peuple-fidele","Peuple fidèle (Adeste fideles)"],["marche-rois","La marche des rois"],["divin-messie","Venez, divin Messie"],["ca-bergers","Çà, bergers, assemblons-nous"],["bergere","D'où viens-tu, bergère ?"],["nouvelet","Noël nouvelet"],["saint-nicolas","La légende de saint Nicolas"]]],
+["Les classiques français",[["petit-papa","Petit Papa Noël","",1],["vive-le-vent","Vive le vent","",1],["noel-blanc","Noël blanc"],["tambour","L'enfant au tambour","Nana Mouskouri"],["renne","Le petit renne au nez rouge"],["trois-anges","Trois anges sont venus ce soir","Tino Rossi"],["maman-pere-noel","J'ai vu maman embrasser le père Noël"],["petit-garcon","Petit garçon","Graeme Allwright"],["fille-pere-noel","La fille du Père Noël","Jacques Dutronc"],["noel-interdit","Noël interdit","Johnny Hallyday"],["bonhomme-hiver","Au royaume du bonhomme hiver"],["23-decembre","23 décembre","Beau Dommage"],["liberee","Libérée, délivrée","Anaïs Delva"],["bonhomme-neige","Je voudrais un bonhomme de neige"]]],
+["Les tubes en anglais",[["all-i-want","All I Want for Christmas Is You","Mariah Carey"],["last-christmas","Last Christmas","Wham!"],["jingle-bells","Jingle Bells"],["jingle-rock","Jingle Bell Rock","Bobby Helms"],["rockin","Rockin' Around the Christmas Tree","Brenda Lee"],["let-it-snow","Let It Snow! Let It Snow! Let It Snow!","Dean Martin"],["white-christmas","White Christmas","Bing Crosby"],["santa-town","Santa Claus Is Coming to Town"],["feliz","Feliz Navidad","José Feliciano"],["happy-xmas","Happy Xmas (War Is Over)","John Lennon"],["wish-you","We Wish You a Merry Christmas"],["beginning","It's Beginning to Look a Lot Like Christmas","Michael Bublé"],["driving","Driving Home for Christmas","Chris Rea"],["underneath","Underneath the Tree","Kelly Clarkson"],["band-aid","Do They Know It's Christmas?","Band Aid"]]]];
+const $=i=>document.getElementById(i),choix=new Map(),lignes=new Map();let db=null;
+const defaut=(titre,coche)=>({titre,coche:!!coche,chanteur:"",perso:false});
+const dire=t=>$("etat").textContent=t;
+const compter=()=>{const n=[...choix.values()].filter(c=>c.coche).length;$("compte").textContent=n+(n>1?" chants cochés":" chant coché")};
+const file=new Map(),delais=new Map();
+function garder(id,attente=0){compter();clearTimeout(delais.get(id));delais.set(id,setTimeout(()=>{delais.delete(id);
+  if(!db)return;dire("Enregistrement…");
+  const suite=(file.get(id)||Promise.resolve()).then(()=>choix.has(id)?db.garder(id,{...choix.get(id)}):db.garder(id,{suppr:true}));
+  file.set(id,suite.then(()=>dire("Partagé avec tout le monde."),()=>panne()))},attente))}
+function panne(){dire("Pas de liaison : tes choix restent sur cet appareil. Touche « Envoyer la liste ».")}
+function ligne(id,indice,deja){
+  const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),t=document.createElement("span"),s=document.createElement("input");
+  c.type="checkbox";c.id="c-"+id;s.type="text";s.id="s-"+id;s.maxLength=120;s.placeholder=indice?"Ex. "+indice:"Chanteur";
+  t.textContent=choix.get(id).titre;s.setAttribute("aria-label","Chanteur pour "+choix.get(id).titre);
+  if(deja){const p=document.createElement("small");p.textContent="Déjà sur le tourne-disque";t.append(p)}
+  c.onchange=()=>{choix.get(id).coche=c.checked;garder(id)};
+  s.oninput=()=>{const v=choix.get(id);v.chanteur=s.value;if(s.value.trim()&&!v.coche)v.coche=c.checked=true;garder(id,700)};
+  l.append(c,t);li.append(l,s);
+  if(choix.get(id).perso){const b=document.createElement("button");b.type="button";b.textContent="Retirer";b.onclick=()=>{choix.delete(id);lignes.delete(id);li.remove();$("miens").hidden=!$("miens").querySelector("li");garder(id)};li.append(b)}
+  lignes.set(id,{c,s});maj(id);return li}
+function maj(id){const {c,s}=lignes.get(id),v=choix.get(id);c.checked=v.coche;if(document.activeElement!==s&&s.value!==v.chanteur)s.value=v.chanteur}
+function groupe(nom){const e=document.createElement("section"),h=document.createElement("h2"),u=document.createElement("ul");h.textContent=nom;e.append(h,u);$("listes").append(e);return e}
+const miens=groupe("Tes ajouts");miens.id="miens";miens.hidden=true;
+for(const [nom,chants] of GROUPES){const g=groupe(nom).querySelector("ul");for(const [id,titre,indice,deja] of chants){choix.set(id,defaut(titre,deja));g.append(ligne(id,indice,deja))}}
+const montrer=id=>{miens.hidden=false;miens.querySelector("ul").append(ligne(id))};
+compter();
+$("ajout").onsubmit=e=>{e.preventDefault();const titre=$("titre").value.trim();if(!titre)return;
+  const id="p-"+Date.now().toString(36);choix.set(id,{titre,coche:true,chanteur:$("chanteur").value.trim(),perso:true,ordre:Date.now()});
+  montrer(id);garder(id);$("ajout").reset();$("titre").focus()};
+const texte=()=>[...choix.values()].filter(c=>c.coche).map(c=>"• "+c.titre+(c.chanteur?" ("+c.chanteur+")":"")).join("\n");
+$("copier").onclick=async()=>{const text="Mes chants de Noël :\n"+texte();try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);dire("Liste copiée, il ne reste qu'à la coller.")}}catch(e){if(e.name!=="AbortError")dire("L'envoi a été refusé par le navigateur.")}};
+const montre=(id,n)=>{
+  if(delais.has(id))return;
+  if(n.suppr){if(lignes.has(id)&&choix.get(id)?.perso){lignes.get(id).s.closest("li").remove();lignes.delete(id);choix.delete(id);$("miens").hidden=!$("miens").querySelector("li")}}
+  else if(choix.has(id)){choix.set(id,n);maj(id)}else if(n.perso){choix.set(id,n);montrer(id)}
+  compter()};
+db=relais(montre,ok=>ok?dire("Liste partagée en direct."):panne());
+
+// ---- Enregistrement dans le dépôt, avec la clé de l'organisateur ----
+const CLE="dd-cle-github",API="https://api.github.com/repos/AdrienFeuilloy/ponctuel/contents/chants-noel/liste.json";
+const cleGardee=()=>{const c=localStorage.getItem(CLE);$("oublier").hidden=!c;$("cle").placeholder=c?"Déjà gardée sur cet appareil":"";return c};
+cleGardee();$("oublier").onclick=()=>{localStorage.removeItem(CLE);cleGardee()};
+$("enregistrer").onclick=async()=>{
+  const cle=$("cle").value.trim()||cleGardee(),info=t=>$("gh-etat").textContent=t;if(!cle)return info("Colle d'abord ta clé GitHub.");
+  $("enregistrer").disabled=true;info("Enregistrement…");
+  try{const headers={Authorization:"Bearer "+cle,Accept:"application/vnd.github+json"};
+    const r=await fetch(API,{headers,cache:"no-store"});if(!r.ok&&r.status!==404)throw r.status;
+    const sha=r.ok?(await r.json()).sha:undefined,octets=new TextEncoder().encode(JSON.stringify(Object.fromEntries([...choix].map(([id,c])=>[id,db.lire(id)??{...c,m:0}])),null,1)+"\n");
+    const w=await fetch(API,{method:"PUT",headers,body:JSON.stringify({message:"Chants de Noël : liste de la famille",content:btoa(Array.from(octets,o=>String.fromCharCode(o)).join("")),sha})});
+    if(!w.ok)throw w.status;localStorage.setItem(CLE,cle);$("cle").value="";cleGardee();info("Liste enregistrée sur GitHub.")}
+  catch(e){info(e===401?"GitHub refuse cette clé : elle est fausse ou expirée.":e===403||e===404?"Cette clé n'a pas le droit d'écrire dans le dépôt ponctuel.":"Enregistrement raté. Réessaie dans un instant.")}
+  $("enregistrer").disabled=false};
+}
+</script>
+</body>
+</html>
