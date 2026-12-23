@@ -1,0 +1,27 @@
+name: Liste des chants de Noël
+on:
+  schedule:
+    - cron: "*/10 * 23-25 12 *"
+  workflow_dispatch:
+  push:
+    paths: [chants-noel/enregistrer.mjs, .github/workflows/chants-noel.yml]
+permissions:
+  contents: write
+concurrency: chants-noel
+jobs:
+  enregistrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts mqtt@5.10.1
+      - run: node chants-noel/enregistrer.mjs
+      - run: |
+          git add chants-noel/liste.json # seulement la liste
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Chants de Noël : liste de la famille"
+          git pull --rebase && git push

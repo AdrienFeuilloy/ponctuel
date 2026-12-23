@@ -20,7 +20,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 110px}
 h2{margin:32px 0 10px;font:400 26px/1.1 "Bagel Fat One",sans-serif;color:var(--rouge)}
 form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 label.champ{display:grid;gap:4px;font-weight:700}
-input:is([type=text],[type=password]){width:100%;min-height:44px;padding:6px 12px;border:2px solid var(--trait);border-radius:12px;background:var(--bg);color:var(--ink);font:500 16px "Baloo 2",system-ui,sans-serif}
+input[type=text]{width:100%;min-height:44px;padding:6px 12px;border:2px solid var(--trait);border-radius:12px;background:var(--bg);color:var(--ink);font:500 16px "Baloo 2",system-ui,sans-serif}
 ::placeholder{color:var(--doux);opacity:1}
 button{min-height:44px;padding:6px 20px;border:0;border-radius:22px;background:var(--pin);color:#fff;font:700 17px "Baloo 2",system-ui,sans-serif;cursor:pointer}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -28,13 +28,13 @@ li{display:grid;grid-template-columns:1fr minmax(0,250px) auto;gap:6px 12px;alig
 li label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:var(--pin);cursor:pointer}
 li small{display:block;font-weight:500;font-size:14px;color:var(--doux)}
-details{margin-top:36px;padding:12px;border-radius:14px;background:var(--carte)}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.cle{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}a{color:var(--rouge);font-weight:700}
+a{color:var(--rouge);font-weight:700}
 li button{padding:0 14px;background:none;color:var(--rouge)}
 :focus-visible{outline:3px solid #ffb52e;outline-offset:2px}
 footer{position:fixed;inset:auto 0 0;background:#c8283c;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;text-align:center}
 footer b{font:400 20px "Bagel Fat One",sans-serif}
 footer button{background:#fff;color:#a31c2e}
-@media(max-width:640px){form,.cle{grid-template-columns:1fr}li{grid-template-columns:1fr auto}li input[type=text]{grid-column:1/-1}}
+@media(max-width:640px){form{grid-template-columns:1fr}li{grid-template-columns:1fr auto}li input[type=text]{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -51,13 +51,6 @@ footer button{background:#fff;color:#a31c2e}
 <button>Ajouter</button>
 </form>
 <div id="listes"></div>
-<details>
-<summary>Enregistrer la liste sur GitHub (organisateur)</summary>
-<p>Une clé GitHub limitée au dépôt ponctuel, avec la permission « Contents » en lecture et écriture. Elle reste sur cet appareil.</p>
-<div class="cle"><label class="champ" for="cle">Clé GitHub<input type="password" id="cle" autocomplete="off" spellcheck="false"></label><button type="button" id="enregistrer">Enregistrer sur GitHub</button></div>
-<p id="gh-etat" role="status"></p>
-<button type="button" id="oublier" hidden>Effacer la clé de cet appareil</button>
-</details>
 <p><a href="index.html">Aller au tourne-disque</a></p>
 </main>
 <footer><b id="compte"></b><span id="etat" role="status">Chargement de tes choix…</span><button id="copier" type="button">Envoyer la liste</button></footer>
@@ -107,21 +100,6 @@ const montre=(id,n)=>{
   else if(choix.has(id)){choix.set(id,n);maj(id)}else if(n.perso){choix.set(id,n);montrer(id)}
   compter()};
 db=relais(montre,ok=>ok?dire("Liste partagée en direct."):panne());
-
-// ---- Enregistrement dans le dépôt, avec la clé de l'organisateur ----
-const CLE="dd-cle-github",API="https://api.github.com/repos/AdrienFeuilloy/ponctuel/contents/chants-noel/liste.json";
-const cleGardee=()=>{const c=localStorage.getItem(CLE);$("oublier").hidden=!c;$("cle").placeholder=c?"Déjà gardée sur cet appareil":"";return c};
-cleGardee();$("oublier").onclick=()=>{localStorage.removeItem(CLE);cleGardee()};
-$("enregistrer").onclick=async()=>{
-  const cle=$("cle").value.trim()||cleGardee(),info=t=>$("gh-etat").textContent=t;if(!cle)return info("Colle d'abord ta clé GitHub.");
-  $("enregistrer").disabled=true;info("Enregistrement…");
-  try{const headers={Authorization:"Bearer "+cle,Accept:"application/vnd.github+json"};
-    const r=await fetch(API,{headers,cache:"no-store"});if(!r.ok&&r.status!==404)throw r.status;
-    const sha=r.ok?(await r.json()).sha:undefined,octets=new TextEncoder().encode(JSON.stringify(Object.fromEntries([...choix].map(([id,c])=>[id,db.lire(id)??{...c,m:0}])),null,1)+"\n");
-    const w=await fetch(API,{method:"PUT",headers,body:JSON.stringify({message:"Chants de Noël : liste de la famille",content:btoa(Array.from(octets,o=>String.fromCharCode(o)).join("")),sha})});
-    if(!w.ok)throw w.status;localStorage.setItem(CLE,cle);$("cle").value="";cleGardee();info("Liste enregistrée sur GitHub.")}
-  catch(e){info(e===401?"GitHub refuse cette clé : elle est fausse ou expirée.":e===403||e===404?"Cette clé n'a pas le droit d'écrire dans le dépôt ponctuel.":"Enregistrement raté. Réessaie dans un instant.")}
-  $("enregistrer").disabled=false};
 }
 </script>
 </body>
