@@ -62,7 +62,20 @@ const lireLRC = (texte) => [...texte.matchAll(/^\[(\d+):([\d.]+)\] ?(.*)$/gm)].m
 // Dernière ligne commencée à l'instant t, -1 avant la première.
 const ligneA = (lignes, t) => lignes.findLastIndex((l) => l.t <= t);
 
-let courant = null, lignes = [], active = null, decalage = 0;
+// Calage : { numéro de ligne: secondes }. Chaque valeur vaut de sa ligne jusqu'au calage suivant, la première vaut aussi pour le début.
+let courant = null, lignes = [], active = null, calage = {};
+function appliquer() {
+  const reperes = Object.keys(calage).map(Number);
+  lignes.forEach((l, i) => { l.t = l.base + (calage[reperes.findLast((r) => r <= i) ?? reperes[0]] ?? 0); });
+  active = null; suivre();
+}
+function lireCalage(ch) {
+  try { const v = JSON.parse(localStorage.getItem(cle(ch))); return typeof v === "number" ? { 0: v } : v ?? {}; } catch { return {}; }
+}
+function garderCalage(texte) {
+  try { localStorage.setItem(cle(courant), JSON.stringify(calage)); } catch { /* stockage refusé : le calage vit le temps de la page */ }
+  appliquer(); $("info").textContent = texte;
+}
 // Gardées sur l'appareil après la première lecture, pour ne plus dépendre du site.
 async function parolesEnLigne(id) {
   const copie = "chantsNoel.paroles." + id, gardees = localStorage.getItem(copie);
@@ -73,22 +86,22 @@ async function parolesEnLigne(id) {
   return texte;
 }
 async function chargerParoles(ch) {
-  lignes = []; active = null; decalage = +localStorage.getItem(cle(ch)) || 0; $("lignes").textContent = "";
+  lignes = []; active = null; calage = lireCalage(ch); $("lignes").textContent = "";
   try {
     const texte = ch.paroles ?? (ch.lrclib ? await parolesEnLigne(ch.lrclib) : "");
     if (ch !== courant) return;
-    lignes = lireLRC(texte);
+    lignes = lireLRC(texte).map((l) => ({ ...l, base: l.t }));
   } catch { if (ch === courant) $("info").textContent = "Paroles introuvables sans connexion. La musique, elle, peut tourner."; }
   for (const l of lignes) { const p = document.createElement("p"); p.textContent = l.mots || "♪"; $("lignes").append(p); }
   page.toggle("video-seule", !lignes.length);
   $("paroles").hidden = $("reglage").hidden = !lignes.length;
-  if (lignes.length) suivre();
+  if (lignes.length) appliquer();
 }
 function suivre() {
   const t = lecteur?.getCurrentTime?.() || 0, duree = lecteur?.getDuration?.() || 0;
   // Le bras avance du bord vers le centre au fil du chant.
   if (page.contains("joue")) $("bras").style.setProperty("--bras", 29 + 18 * (duree ? t / duree : 0) + "deg");
-  const i = ligneA(lignes, t - decalage + .25);
+  const i = ligneA(lignes, t + .25);
   if (i === active || !lignes.length) return;
   active = i;
   const ps = $("lignes").children;
@@ -98,7 +111,19 @@ function suivre() {
 }
 addEventListener("resize", () => { active = null; suivre(); });
 for (const b of document.querySelectorAll("#reglage button")) b.onclick = () => {
-  decalage += +b.dataset.d; localStorage.setItem(cle(courant), decalage); suivre();
+  const d = +b.dataset.d;
+  if (!d) { calage = {}; return garderCalage("Calage effacé."); }
+  if (!Object.keys(calage).length) calage = { 0: 0 };
+  for (const i in calage) calage[i] += d;
+  garderCalage("");
+};
+// Toucher une phrase quand elle est chantée : elle et la suite se calent dessus (0,2 s = le temps de réagir).
+$("lignes").onclick = ({ target }) => {
+  const i = [...$("lignes").children].indexOf(target.closest("p"));
+  if (i < 0 || page.contains("tele")) return;
+  if (!page.contains("joue")) { $("info").textContent = "Lance la musique, puis touche la phrase quand elle est chantée."; return; }
+  calage[i] = lecteur.getCurrentTime() - .2 - lignes[i].base;
+  garderCalage("Calé sur « " + lignes[i].mots + " »");
 };
 
 // ---- Tourne-disque ----
