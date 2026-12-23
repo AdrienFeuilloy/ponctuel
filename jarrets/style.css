@@ -1,0 +1,28 @@
+:root{--bg:#1b1410;--card:#2a201a;--text:#f6ede0;--muted:#b9a894;--accent:#f2a93b;--ok:#6fbf73;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:64px}
+header,main{max-width:640px;margin:0 auto;padding:0 16px}
+header{padding-top:16px}
+.retour{color:var(--muted);text-decoration:none;font-size:.9rem}
+h1{margin:8px 0 2px;font-size:1.7rem}
+h2{margin:28px 0 10px;font-size:1.3rem;color:var(--accent)}
+.duree{font-weight:400;color:var(--muted);font-size:.9rem}
+.sous,.petit{margin:0;color:var(--muted)}
+.petit{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+#encours{position:sticky;top:0;z-index:5;max-width:640px;margin:12px auto 0;padding:12px 16px;background:#3a2a14;border:2px solid var(--accent);border-radius:12px}
+#encours p{margin:0}
+#enc-heure{font-size:1.3rem;font-weight:700;color:var(--accent)}
+#enc-texte{margin:2px 0 10px}
+#encours button{width:100%;min-height:52px;font:inherit;font-weight:700;background:var(--accent);color:#1b1410;border:0;border-radius:10px}
+nav{display:flex;gap:8px;max-width:640px;margin:12px auto 0;padding:0 16px}
+nav a{flex:1;text-align:center;padding:12px 4px;background:var(--card);color:var(--text);text-decoration:none;border-radius:10px}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.liste label{display:flex;gap:14px;align-items:flex-start;padding:14px;min-height:56px;background:var(--card);border:2px solid transparent;border-radius:12px;cursor:pointer}
+.liste input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--ok)}
+.liste li.fait label{opacity:.5}
+.liste li.fait .t{text-decoration:line-through}
+.liste li.cur label{border-color:var(--accent)}
+.h{display:block;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.raz{margin-top:32px;width:100%;min-height:48px;font:inherit;color:var(--muted);background:none;border:1px solid var(--muted);border-radius:10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

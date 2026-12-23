@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#1b1410">
+<title>Jarrets de porc à la bière</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="retour" href="../index.html">← Ponctuel</a>
+  <h1>Jarrets à la bière</h1>
+  <p class="sous">3,5 kg · 6 à 8 personnes · repas demain à 19h</p>
+</header>
+<section id="encours" aria-live="polite" hidden>
+  <p class="petit">À faire maintenant</p>
+  <p id="enc-heure"></p>
+  <p id="enc-texte"></p>
+  <button id="enc-fait" type="button">Fait</button>
+</section>
+<nav><a href="#ingredients">Ingrédients</a><a href="#soir">Ce soir</a><a href="#demain">Demain</a></nav>
+<main>
+  <section id="ingredients"><h2>Ingrédients</h2><ul class="liste" id="l-ing"></ul></section>
+  <section id="soir"><h2>Ce soir <span class="duree">45 min</span></h2><ul class="liste" id="l-soir"></ul>
+    <p class="note">Jarrets frais et pas demi-sel : saute les étapes 1 et 2, et ajoute 3 c. à café de gros sel à la moutarde.</p></section>
+  <section id="demain"><h2>Demain</h2><ul class="liste" id="l-demain"></ul>
+    <p class="note">Sans miel : beurre fondu et un peu de jus de cuisson. Ça croustille, c'est juste moins laqué.</p></section>
+  <button id="raz" type="button" class="raz">Tout décocher</button>
+</main>
+</body>
+</html>
