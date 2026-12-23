@@ -35,6 +35,7 @@ footer{position:fixed;inset:auto 0 0;background:#c8283c;color:#fff;padding:10px 
 footer b{font:400 20px "Bagel Fat One",sans-serif}
 footer button{background:#fff;color:#a31c2e}
 @media(max-width:640px){form{grid-template-columns:1fr}li{grid-template-columns:1fr auto}li input[type=text]{grid-column:1/-1}}
+.appel{margin-top:36px;display:grid;gap:8px;justify-items:center;text-align:center}.appel a{display:inline-grid;place-items:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--rouge);color:#fff;text-decoration:none}
 </style>
 </head>
 <body>
@@ -51,6 +52,7 @@ footer button{background:#fff;color:#a31c2e}
 <button>Ajouter</button>
 </form>
 <div id="listes"></div>
+<p class="appel"><a href="https://github.com/AdrienFeuilloy/ponctuel/actions/workflows/chants-noel.yml" target="_blank" rel="noopener">Appeler GitHub maintenant</a><small>La liste s'enregistre déjà toute seule. Pour l'organisateur pressé : sur la page qui s'ouvre, toucher « Run workflow » deux fois.</small></p>
 <p><a href="index.html">Aller au tourne-disque</a></p>
 </main>
 <footer><b id="compte"></b><span id="etat" role="status">Chargement de tes choix…</span><button id="copier" type="button">Envoyer la liste</button></footer>
